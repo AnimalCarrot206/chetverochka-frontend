@@ -38,7 +38,7 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     to: '/orders',
     label: 'Заказы',
     icon: ShoppingCart,
-    roles: ['ORGANIZER', 'PURCHASER', 'SUPPLIER'],
+    roles: ['ORGANIZER', 'PURCHASER', 'SUPPLIER', 'COURIER'],
   },
   { to: '/invitations', label: 'Приглашения', icon: Mail, roles: ['SUPPLIER'] },
   {

@@ -14,6 +14,8 @@ import { InvitationDetailsPage } from '@/pages/invitation-details/ui/InvitationD
 import { InvitationsPage } from '@/pages/invitations/ui/InvitationsPage';
 import { LoginPage } from '@/pages/login/ui/LoginPage';
 import { NotificationsPage } from '@/pages/notifications/ui/NotificationsPage';
+import { OrderDetailsPage } from '@/pages/order-details/ui/OrderDetailsPage';
+import { OrderPaymentPage } from '@/pages/order-payment/ui/OrderPaymentPage';
 import { OrdersPage } from '@/pages/orders/ui/OrdersPage';
 import { ProductsPage } from '@/pages/products/ui/ProductsPage';
 import { ProfilePage } from '@/pages/profile/ui/ProfilePage';
@@ -55,8 +57,14 @@ export function AppRouter() {
             <Route path="/requests/:id/comparison" element={<RequestComparisonPage />} />
             <Route path="/requests/:id/review" element={<RequestReviewPage />} />
           </Route>
-          <Route element={<RequireRole allow={['ORGANIZER', 'PURCHASER', 'SUPPLIER']} />}>
+          <Route
+            element={<RequireRole allow={['ORGANIZER', 'PURCHASER', 'SUPPLIER', 'COURIER']} />}
+          >
             <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/orders/:id" element={<OrderDetailsPage />} />
+          </Route>
+          <Route element={<RequireRole allow={['ORGANIZER']} />}>
+            <Route path="/orders/:id/pay" element={<OrderPaymentPage />} />
           </Route>
           <Route element={<RequireRole allow={['SUPPLIER']} />}>
             <Route path="/invitations" element={<InvitationsPage />} />

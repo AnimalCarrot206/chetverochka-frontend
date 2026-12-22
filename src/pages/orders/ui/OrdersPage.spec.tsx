@@ -10,6 +10,8 @@ import { OrdersPage } from './OrdersPage';
 const orderMocks = vi.hoisted(() => ({
   createOrders: vi.fn(),
   getOrders: vi.fn(),
+  getOrder: vi.fn(),
+  payOrder: vi.fn(),
 }));
 
 vi.mock('@/features/orders/api/orderApi', () => orderMocks);

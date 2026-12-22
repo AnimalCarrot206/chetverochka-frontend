@@ -96,6 +96,8 @@ vi.mock('@/features/approvals/api/approvalApi', () => approvalMocks);
 const orderMocks = vi.hoisted(() => ({
   createOrders: vi.fn(),
   getOrders: vi.fn(),
+  getOrder: vi.fn(),
+  payOrder: vi.fn(),
 }));
 
 vi.mock('@/features/orders/api/orderApi', () => orderMocks);

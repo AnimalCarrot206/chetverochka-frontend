@@ -15,7 +15,7 @@ export const REQUEST_STATUS_LABELS: Record<string, string> = {
 
 export const ORDER_STATUS_LABELS: Record<string, string> = {
   AWAITING_PAYMENT: 'Ожидает оплаты',
-  PAID: 'Оплачен',
+  PAID: 'Оплачено',
   PACKING: 'Упаковка',
   READY: 'Готов к доставке',
   IN_DELIVERY: 'В доставке',

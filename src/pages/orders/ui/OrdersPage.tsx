@@ -153,80 +153,112 @@ export function OrdersPage() {
         </Card>
       ) : null}
 
-      {orders.map((order) => (
-        <Card key={order.id} className="min-w-0">
-          <CardHeader className="flex-row flex-wrap items-start justify-between gap-2">
-            <div className="flex min-w-0 flex-col gap-1">
-              <CardTitle>Заказ {order.id.slice(0, 8)}</CardTitle>
-              <CardDescription>
-                Оформлен {formatDateTime(order.createdAt)} · версия {order.version}
-              </CardDescription>
-            </div>
-            <Badge variant="secondary">{formatStatusLabel(order.status)}</Badge>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">Заявка</dt>
-                <dd className="break-all">
-                  {canOpenRequest ? (
-                    <Link
-                      to={`/requests/${order.requestId}`}
-                      className="text-primary underline-offset-4 hover:underline"
-                    >
-                      Открыть заявку
-                    </Link>
-                  ) : (
-                    <span className="text-xs">{order.requestId}</span>
-                  )}
-                </dd>
+      {orders.map((order) => {
+        const hasPricing = order.total !== undefined || order.delivery !== undefined;
+        return (
+          <Card key={order.id} className="min-w-0">
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-2">
+              <div className="flex min-w-0 flex-col gap-1">
+                <CardTitle>
+                  <Link to={`/orders/${order.id}`} className="underline-offset-4 hover:underline">
+                    Заказ {order.id.slice(0, 8)}
+                  </Link>
+                </CardTitle>
+                <CardDescription>
+                  Оформлен {formatDateTime(order.createdAt)} · версия {order.version}
+                </CardDescription>
               </div>
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">Поставщик</dt>
-                <dd className="break-all text-xs">{order.supplierId}</dd>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={order.status === 'PAID' ? 'default' : 'secondary'}>
+                  {formatStatusLabel(order.status)}
+                </Badge>
+                <Link
+                  to={`/orders/${order.id}`}
+                  className="text-sm text-primary underline-offset-4 hover:underline"
+                >
+                  Открыть заказ
+                </Link>
               </div>
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">Склад забора</dt>
-                <dd className="break-words">{order.pickup}</dd>
-              </div>
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">Доставка</dt>
-                <dd className="break-words">
-                  {order.destination} · {formatMoney(order.delivery)}
-                </dd>
-              </div>
-            </dl>
-            <div className="min-w-0 overflow-x-auto">
-              <table className="w-full min-w-[480px] border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                    <th className="py-1.5 pr-3 font-medium">Позиция</th>
-                    <th className="py-1.5 pr-3 font-medium">Количество</th>
-                    <th className="py-1.5 pr-3 font-medium">Цена за ед.</th>
-                    <th className="py-1.5 font-medium">Сумма</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {order.lines.map((line) => (
-                    <tr key={line.id} className="border-b border-border/60 align-top">
-                      <td className="py-1.5 pr-3 font-medium">{line.name}</td>
-                      <td className="py-1.5 pr-3">
-                        {line.quantity} {line.unitCode}
-                      </td>
-                      <td className="py-1.5 pr-3">{formatMoney(line.price)}</td>
-                      <td className="py-1.5">{formatMoney(line.subtotal)}</td>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <dt className="text-xs text-muted-foreground">Заявка</dt>
+                  <dd className="break-all">
+                    {canOpenRequest ? (
+                      <Link
+                        to={`/requests/${order.requestId}`}
+                        className="text-primary underline-offset-4 hover:underline"
+                      >
+                        Открыть заявку
+                      </Link>
+                    ) : (
+                      <span className="text-xs">{order.requestId}</span>
+                    )}
+                  </dd>
+                </div>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <dt className="text-xs text-muted-foreground">Поставщик</dt>
+                  <dd className="break-all text-xs">{order.supplierId}</dd>
+                </div>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <dt className="text-xs text-muted-foreground">Склад забора</dt>
+                  <dd className="break-words">{order.pickup}</dd>
+                </div>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <dt className="text-xs text-muted-foreground">Доставка</dt>
+                  <dd className="break-words">
+                    {order.destination}
+                    {order.delivery !== undefined ? ` · ${formatMoney(order.delivery)}` : ''}
+                  </dd>
+                </div>
+              </dl>
+              <div className="min-w-0 overflow-x-auto">
+                <table className="w-full min-w-[320px] border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                      <th className="py-1.5 pr-3 font-medium">Позиция</th>
+                      <th className="py-1.5 pr-3 font-medium">Количество</th>
+                      {hasPricing ? (
+                        <>
+                          <th className="py-1.5 pr-3 font-medium">Цена за ед.</th>
+                          <th className="py-1.5 font-medium">Сумма</th>
+                        </>
+                      ) : null}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm">
-              <span className="font-medium">Итого по заказу</span>
-              <span className="font-semibold">{formatMoney(order.total)}</span>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+                  </thead>
+                  <tbody>
+                    {order.lines.map((line) => (
+                      <tr key={line.id} className="border-b border-border/60 align-top">
+                        <td className="py-1.5 pr-3 font-medium">{line.name}</td>
+                        <td className="py-1.5 pr-3">
+                          {line.quantity} {line.unitCode}
+                        </td>
+                        {hasPricing ? (
+                          <>
+                            <td className="py-1.5 pr-3">
+                              {line.price !== undefined ? formatMoney(line.price) : '—'}
+                            </td>
+                            <td className="py-1.5">
+                              {line.subtotal !== undefined ? formatMoney(line.subtotal) : '—'}
+                            </td>
+                          </>
+                        ) : null}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {order.total !== undefined ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm">
+                  <span className="font-medium">Итого по заказу</span>
+                  <span className="font-semibold">{formatMoney(order.total)}</span>
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+        );
+      })}
 
       {meta !== undefined && meta.totalPages > 1 ? (
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">

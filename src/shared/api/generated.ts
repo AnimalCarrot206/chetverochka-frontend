@@ -1108,6 +1108,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orders/{oid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Карточка заказа по роли пользователя */
+        get: operations["ordersGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{oid}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Учебная оплата заказа (только version и Idempotency-Key) */
+        post: operations["ordersPay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health/live": {
         parameters: {
             query?: never;
@@ -2479,10 +2513,16 @@ export interface components {
             unitCode: string;
             /** @example 3.000 */
             quantity: string;
-            /** @example 125.50 */
-            price: string;
-            /** @example 376.50 */
-            subtotal: string;
+            /**
+             * @description Не возвращается курьеру
+             * @example 125.50
+             */
+            price?: string;
+            /**
+             * @description Не возвращается курьеру
+             * @example 376.50
+             */
+            subtotal?: string;
         };
         OrderDto: {
             /** Format: uuid */
@@ -2499,10 +2539,16 @@ export interface components {
             pickup: string;
             /** @example Москва, зал А */
             destination: string;
-            /** @example 100.00 */
-            delivery: string;
-            /** @example 636.50 */
-            total: string;
+            /**
+             * @description Не возвращается курьеру
+             * @example 100.00
+             */
+            delivery?: string;
+            /**
+             * @description Не возвращается курьеру
+             * @example 636.50
+             */
+            total?: string;
             /**
              * @example AWAITING_PAYMENT
              * @enum {string}
@@ -2510,8 +2556,11 @@ export interface components {
             status: "AWAITING_PAYMENT" | "PAID" | "PACKING" | "READY" | "IN_DELIVERY" | "DELIVERED" | "ACCEPTED";
             /** @example 1 */
             version: number;
-            /** Format: date-time */
-            paidAt: string | null;
+            /**
+             * Format: date-time
+             * @description Не возвращается курьеру
+             */
+            paidAt?: string | null;
             /** Format: date-time */
             createdAt: string;
             lines: components["schemas"]["OrderLineDto"][];
@@ -2527,6 +2576,42 @@ export interface components {
         OrderListResponseDto: {
             data: components["schemas"]["OrderDto"][];
             meta: components["schemas"]["ListMetaDto"];
+        };
+        OrderResponseDto: {
+            data: components["schemas"]["OrderDto"];
+        };
+        PayOrderDto: {
+            /**
+             * @description Актуальная версия заказа
+             * @example 1
+             */
+            version: number;
+        };
+        PaymentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderId: string;
+            /** @example 636.50 */
+            amount: string;
+            /** Format: date-time */
+            paidAt: string;
+            /**
+             * @example SIMULATED
+             * @enum {string}
+             */
+            mode: "SIMULATED";
+        };
+        PayOrderResultDto: {
+            payment: components["schemas"]["PaymentDto"];
+            /**
+             * @example PAID
+             * @enum {string}
+             */
+            orderStatus: "AWAITING_PAYMENT" | "PAID" | "PACKING" | "READY" | "IN_DELIVERY" | "DELIVERED" | "ACCEPTED";
+        };
+        PayOrderResponseDto: {
+            data: components["schemas"]["PayOrderResultDto"];
         };
         HealthStatusDto: {
             /**
@@ -7340,7 +7425,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Доступ только для ORGANIZER, PURCHASER и SUPPLIER */
+            /** @description Доступ только для ORGANIZER, PURCHASER, SUPPLIER и COURIER */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -7351,6 +7436,138 @@ export interface operations {
             };
             /** @description Профиль поставщика не найден */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ordersGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                oid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Заказ (курьеру — без цен) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для ORGANIZER, PURCHASER, SUPPLIER и COURIER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заказ не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ordersPay: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Случайный UUID запроса оплаты */
+                "Idempotency-Key": string;
+            };
+            path: {
+                oid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayOrderDto"];
+            };
+        };
+        responses: {
+            /** @description Платёж создан или возвращён повторно */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayOrderResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации или лишние поля */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для ORGANIZER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заказ не найден или чужой */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description PAYMENT_EXISTS, VERSION_CONFLICT или INVALID_STATE */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
