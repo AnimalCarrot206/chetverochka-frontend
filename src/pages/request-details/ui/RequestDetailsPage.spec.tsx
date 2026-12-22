@@ -68,6 +68,11 @@ const offerMocks = vi.hoisted(() => ({
   getInvitation: vi.fn(),
   respondInvitation: vi.fn(),
   declineInvitation: vi.fn(),
+  getRevisions: vi.fn(),
+  getRevision: vi.fn(),
+  getComparison: vi.fn(),
+  estimateOffers: vi.fn(),
+  submitReview: vi.fn(),
 }));
 
 vi.mock('@/features/offers/api/offerApi', () => offerMocks);
@@ -162,6 +167,10 @@ function setupSuccessMocks(): void {
     meta: { page: 1, pageSize: 100, total: 1, totalPages: 1 },
   });
   offerMocks.getRequestInvitations.mockResolvedValue({
+    data: [],
+    meta: { page: 1, pageSize: 100, total: 0, totalPages: 0 },
+  });
+  offerMocks.getRevisions.mockResolvedValue({
     data: [],
     meta: { page: 1, pageSize: 100, total: 0, totalPages: 0 },
   });

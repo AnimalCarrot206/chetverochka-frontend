@@ -11,6 +11,7 @@ import {
   useUnitsQuery,
 } from '@/features/catalog/api/catalogQueries';
 import { RequestInvitationsPanel } from '@/features/offers/ui/RequestInvitationsPanel';
+import { RevisionsPanel } from '@/features/offers/ui/RevisionsPanel';
 import {
   useAddItem,
   useCreateComment,
@@ -46,6 +47,7 @@ const HISTORY_ACTION_LABELS: Record<string, string> = {
   cancel: 'Заявка отменена',
   archive: 'Заявка архивирована',
   'comment.added': 'Добавлен комментарий',
+  'review.submitted': 'Смета отправлена на согласование',
 };
 
 interface CsvRowError {
@@ -400,7 +402,17 @@ export function RequestDetailsPage() {
               </Link>
             ) : null}
           </div>
-          <Badge variant="secondary">{formatStatusLabel(request.status)}</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" asChild>
+              <Link to={`/requests/${request.id}/comparison`}>Сравнение и смета</Link>
+            </Button>
+            {request.revisionNo > 0 || request.status === 'REVIEW' ? (
+              <Button variant="outline" size="sm" asChild>
+                <Link to={`/requests/${request.id}/review`}>Версии смет</Link>
+              </Button>
+            ) : null}
+            <Badge variant="secondary">{formatStatusLabel(request.status)}</Badge>
+          </div>
         </header>
       </div>
 
@@ -873,6 +885,8 @@ export function RequestDetailsPage() {
           requestDeadline={request.deadline}
         />
       ) : null}
+
+      <RevisionsPanel requestId={request.id} />
 
       <Card className="min-w-0">
         <CardHeader className="flex-row items-center justify-between gap-2">

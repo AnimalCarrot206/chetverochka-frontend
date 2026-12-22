@@ -46,6 +46,12 @@ export const EVENT_STATUS_LABELS: Record<string, string> = {
   ARCHIVED: 'В архиве',
 };
 
+export const DECISION_KIND_LABELS: Record<string, string> = {
+  APPROVE: 'Утверждено',
+  REJECT: 'Отклонено',
+  REOPEN: 'Возвращено в работу',
+};
+
 const STATUS_LABELS: Record<string, string> = {
   ...REQUEST_STATUS_LABELS,
   ...ORDER_STATUS_LABELS,

@@ -938,6 +938,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/requests/{rid}/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Матрица сравнения предложений текущего раунда */
+        get: operations["requestsComparisonGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requests/{rid}/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Рассчитать смету по выбранным предложениям без записи в БД */
+        post: operations["requestsEstimate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requests/{rid}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Отправить смету на согласование и создать версию */
+        post: operations["requestsReviewSubmit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requests/{rid}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** История версий смет заявки */
+        get: operations["requestsRevisionsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requests/{rid}/revisions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Конкретная версия сметы заявки */
+        get: operations["requestsRevisionsGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health/live": {
         parameters: {
             query?: never;
@@ -2064,6 +2149,183 @@ export interface components {
              */
             version: number;
             reason?: string | null;
+        };
+        ComparisonOfferDto: {
+            /** Format: uuid */
+            offerId: string;
+            /** Format: uuid */
+            supplierId: string;
+            /** @example Поставщик А */
+            name: string;
+            /** @example 125.50 */
+            price: string;
+            /** @example 376.50 */
+            subtotal: string;
+            /** @example 100.00 */
+            delivery: string;
+            /** Format: date-time */
+            supplyAt: string | null;
+            terms: string | null;
+            /** @example true */
+            isMin: boolean;
+        };
+        ComparisonItemDto: {
+            /** Format: uuid */
+            itemId: string;
+            /** @example Стаканы */
+            name: string;
+            details: string | null;
+            /** @example шт */
+            unitCode: string;
+            /** @example 3.000 */
+            quantity: string;
+            /** @example 125.50 */
+            minPrice: string | null;
+            offers: components["schemas"]["ComparisonOfferDto"][];
+        };
+        ComparisonDto: {
+            /** Format: uuid */
+            requestId: string;
+            /** @example 6 */
+            version: number;
+            /** @example 1 */
+            round: number;
+            /** Format: date-time */
+            deadline: string;
+            /** @example 1000.00 */
+            budgetLimit: string;
+            items: components["schemas"]["ComparisonItemDto"][];
+        };
+        ComparisonResponseDto: {
+            data: components["schemas"]["ComparisonDto"];
+        };
+        EstimateDto: {
+            offerIds: string[];
+        };
+        SnapshotLineDto: {
+            /** Format: uuid */
+            itemId: string;
+            /** Format: uuid */
+            offerId: string;
+            /** @example Стаканы */
+            name: string;
+            details: string | null;
+            /** @example шт */
+            unitCode: string;
+            /** @example 3.000 */
+            quantity: string;
+            /** @example 125.50 */
+            price: string;
+            /** @example 376.50 */
+            subtotal: string;
+        };
+        SnapshotGroupDto: {
+            /** Format: uuid */
+            supplierId: string;
+            /** @example Поставщик А */
+            supplierName: string;
+            /** @example Москва, склад 1 */
+            pickup: string;
+            /** @example 100.00 */
+            delivery: string;
+            /** Format: date-time */
+            supplyAt: string | null;
+            terms: string | null;
+            lines: components["schemas"]["SnapshotLineDto"][];
+            /** @example 636.50 */
+            total: string;
+        };
+        SnapshotDto: {
+            /** Format: uuid */
+            requestId: string;
+            /** @example 1 */
+            round: number;
+            /** Format: date-time */
+            deadline: string;
+            /** @example 1000.00 */
+            budgetLimit: string;
+            groups: components["schemas"]["SnapshotGroupDto"][];
+            /** @example 936.50 */
+            total: string;
+        };
+        EstimateResultDto: {
+            snapshot: components["schemas"]["SnapshotDto"];
+            /** @example 936.50 */
+            total: string;
+            /** @example 1000.00 */
+            requestLimit: string;
+            /** @example 63.50 */
+            requestRemaining: string;
+            /** @example false */
+            requestExceeded: boolean;
+            /** @example 1000.00 */
+            eventLimit: string;
+            /** @example 0.00 */
+            eventCommitted: string;
+            /** @example 936.50 */
+            eventRequired: string;
+            /** @example 63.50 */
+            eventRemaining: string;
+            /** @example 63.50 */
+            remaining: string;
+            /** @example false */
+            eventExceeded: boolean;
+            /** @example true */
+            complete: boolean;
+            missingItemIds: string[];
+        };
+        EstimateResponseDto: {
+            data: components["schemas"]["EstimateResultDto"];
+        };
+        ReviewDto: {
+            offerIds: string[];
+            /**
+             * @description Актуальная версия заявки
+             * @example 6
+             */
+            version: number;
+        };
+        RevisionDecisionDto: {
+            /**
+             * @example APPROVE
+             * @enum {string}
+             */
+            kind: "APPROVE" | "REJECT" | "REOPEN";
+            /** Format: uuid */
+            actorId: string;
+            reason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RevisionDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            requestId: string;
+            /** @example 1 */
+            number: number;
+            snapshot: components["schemas"]["SnapshotDto"];
+            /** @example 936.50 */
+            total: string;
+            /** Format: uuid */
+            authorId: string;
+            /** Format: date-time */
+            createdAt: string;
+            decisions: components["schemas"]["RevisionDecisionDto"][];
+        };
+        ReviewResultDto: {
+            revision: components["schemas"]["RevisionDto"];
+            request: components["schemas"]["RequestCardDto"];
+        };
+        ReviewResponseDto: {
+            data: components["schemas"]["ReviewResultDto"];
+        };
+        RevisionListResponseDto: {
+            data: components["schemas"]["RevisionDto"][];
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        RevisionResponseDto: {
+            data: components["schemas"]["RevisionDto"];
         };
         HealthStatusDto: {
             /**
@@ -6230,6 +6492,308 @@ export interface operations {
             };
             /** @description INVITE_EXPIRED — срок ответа истёк */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    requestsComparisonGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Сравнение предложений */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComparisonResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для ORGANIZER и PURCHASER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заявка не найдена */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    requestsEstimate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimateDto"];
+            };
+        };
+        responses: {
+            /** @description Расчёт сметы */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для PURCHASER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заявка не найдена */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    requestsReviewSubmit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDto"];
+            };
+        };
+        responses: {
+            /** @description Версия сметы создана */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для PURCHASER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заявка не найдена */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description VERSION_CONFLICT или INVALID_STATE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description INCOMPLETE_OFFERS — выбраны не все позиции */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    requestsRevisionsList: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Список версий смет */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionListResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для ORGANIZER и PURCHASER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заявка не найдена */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    requestsRevisionsGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rid: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Версия сметы */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для ORGANIZER и PURCHASER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заявка или версия не найдена */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

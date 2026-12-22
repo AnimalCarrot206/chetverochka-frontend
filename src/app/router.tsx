@@ -17,7 +17,9 @@ import { NotificationsPage } from '@/pages/notifications/ui/NotificationsPage';
 import { ProductsPage } from '@/pages/products/ui/ProductsPage';
 import { ProfilePage } from '@/pages/profile/ui/ProfilePage';
 import { RegisterPage } from '@/pages/register/ui/RegisterPage';
+import { RequestComparisonPage } from '@/pages/request-comparison/ui/RequestComparisonPage';
 import { RequestDetailsPage } from '@/pages/request-details/ui/RequestDetailsPage';
+import { RequestReviewPage } from '@/pages/request-review/ui/RequestReviewPage';
 import { RequestsPage } from '@/pages/requests/ui/RequestsPage';
 import { ResetPasswordPage } from '@/pages/reset-password/ui/ResetPasswordPage';
 import { FreeRequestsPage } from '@/pages/free-requests/ui/FreeRequestsPage';
@@ -49,6 +51,8 @@ export function AppRouter() {
             <Route path="/requests" element={<RequestsPage />} />
             <Route path="/requests/free" element={<FreeRequestsPage />} />
             <Route path="/requests/:id" element={<RequestDetailsPage />} />
+            <Route path="/requests/:id/comparison" element={<RequestComparisonPage />} />
+            <Route path="/requests/:id/review" element={<RequestReviewPage />} />
           </Route>
           <Route element={<RequireRole allow={['SUPPLIER']} />}>
             <Route path="/invitations" element={<InvitationsPage />} />
