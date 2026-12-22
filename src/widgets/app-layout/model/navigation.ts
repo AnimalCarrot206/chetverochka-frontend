@@ -1,4 +1,14 @@
-import { Bell, LayoutDashboard, UserRound, Users, type LucideIcon } from 'lucide-react';
+import {
+  Bell,
+  CalendarDays,
+  LayoutDashboard,
+  Package,
+  Tags,
+  Truck,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import type { UserRole } from '@/entities/user/model/types';
 
 export interface NavigationItem {
@@ -11,9 +21,18 @@ export interface NavigationItem {
 
 export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { to: '/', label: 'Сводка', icon: LayoutDashboard, end: true },
+  { to: '/events', label: 'Мероприятия', icon: CalendarDays, roles: ['ORGANIZER'] },
+  {
+    to: '/products',
+    label: 'Каталог',
+    icon: Package,
+    roles: ['ORGANIZER', 'PURCHASER', 'SUPPLIER', 'ADMIN'],
+  },
+  { to: '/suppliers', label: 'Поставщики', icon: Truck, roles: ['PURCHASER', 'SUPPLIER'] },
   { to: '/notifications', label: 'Уведомления', icon: Bell },
   { to: '/profile', label: 'Профиль', icon: UserRound },
   { to: '/admin/users', label: 'Пользователи', icon: Users, roles: ['ADMIN'] },
+  { to: '/admin/catalog', label: 'Справочники', icon: Tags, roles: ['ADMIN'] },
 ];
 
 export function navigationForRole(role: UserRole): NavigationItem[] {
