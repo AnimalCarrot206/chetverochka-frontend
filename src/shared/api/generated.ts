@@ -140,6 +140,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Уведомления пользователя */
+        get: operations["notificationsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Отметить все уведомления прочитанными */
+        post: operations["notificationsReadAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Отметить уведомление прочитанным */
+        post: operations["notificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/me": {
         parameters: {
             query?: never;
@@ -303,6 +354,23 @@ export interface paths {
         };
         /** Журнал аудита */
         get: operations["adminAuditList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Сводка пользователя по роли */
+        get: operations["dashboardGet"];
         put?: never;
         post?: never;
         delete?: never;
@@ -508,6 +576,49 @@ export interface components {
         AuthResponseDto: {
             data: components["schemas"]["AuthDataDto"];
         };
+        NotificationDto: {
+            /** @example 40000000-0000-4000-8000-000000000001 */
+            id: string;
+            /** @example user.verified */
+            type: string;
+            /** @example Пользователь подтвердил почту и ожидает одобрения. */
+            text: string;
+            /** @example /admin/users */
+            path: string | null;
+            /** Format: date-time */
+            readAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        NotificationMetaDto: {
+            /** @example 1 */
+            page: number;
+            /** @example 20 */
+            pageSize: number;
+            /** @example 3 */
+            total: number;
+            /** @example 1 */
+            totalPages: number;
+            /** @example 1 */
+            unreadCount: number;
+        };
+        NotificationListResponseDto: {
+            data: components["schemas"]["NotificationDto"][];
+            meta: components["schemas"]["NotificationMetaDto"];
+        };
+        ReadAllNotificationsDataDto: {
+            /**
+             * @description Количество отмеченных уведомлений
+             * @example 2
+             */
+            count: number;
+        };
+        ReadAllNotificationsResponseDto: {
+            data: components["schemas"]["ReadAllNotificationsDataDto"];
+        };
+        NotificationResponseDto: {
+            data: components["schemas"]["NotificationDto"];
+        };
         UserSupplierDto: {
             /** @example 20000000-0000-4000-8000-000000000001 */
             id: string;
@@ -685,6 +796,78 @@ export interface components {
         AuditListResponseDto: {
             data: components["schemas"]["AuditDto"][];
             meta: components["schemas"]["AdminPaginationMetaDto"];
+        };
+        DashboardCounterDto: {
+            /** @example freeRequests */
+            key: string;
+            /** @example Свободные заявки */
+            label: string;
+            /**
+             * @description Количество, если счётчик количественный
+             * @example 3
+             */
+            count: number | null;
+            /**
+             * @description Сумма в рублях строкой, если счётчик денежный
+             * @example 1250.00
+             */
+            amount: string | null;
+        };
+        DashboardTaskDto: {
+            /** @example 50000000-0000-4000-8000-000000000001 */
+            id: string;
+            /** @example request */
+            kind: string;
+            /** @example Закупка посуды для конференции */
+            title: string;
+            /** @example Конференция 2026 */
+            subtitle: string | null;
+            /** @example NEW */
+            status: string;
+            /** Format: date-time */
+            deadline: string | null;
+            /** @example /requests/50000000-0000-4000-8000-000000000001 */
+            path: string;
+        };
+        DashboardRecentDto: {
+            /** @example 40000000-0000-4000-8000-000000000001 */
+            id: string;
+            /** @example registration.approved */
+            type: string;
+            /** @example Регистрация одобрена. */
+            text: string;
+            /** @example / */
+            path: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        DashboardSpendingDto: {
+            /** @example 60000000-0000-4000-8000-000000000001 */
+            eventId: string;
+            /** @example Конференция 2026 */
+            eventName: string;
+            /** @example 100000.00 */
+            budget: string;
+            /** @example 42500.00 */
+            committed: string;
+            /** @example 15000.00 */
+            paid: string;
+            /** @example 57500.00 */
+            remaining: string;
+        };
+        DashboardDataDto: {
+            /**
+             * @example ORGANIZER
+             * @enum {string}
+             */
+            role: "ORGANIZER" | "PURCHASER" | "SUPPLIER" | "COURIER" | "ADMIN";
+            counters: components["schemas"]["DashboardCounterDto"][];
+            tasks: components["schemas"]["DashboardTaskDto"][];
+            recent: components["schemas"]["DashboardRecentDto"][];
+            spending: components["schemas"]["DashboardSpendingDto"][];
+        };
+        DashboardResponseDto: {
+            data: components["schemas"]["DashboardDataDto"];
         };
         HealthStatusDto: {
             /**
@@ -1042,6 +1225,118 @@ export interface operations {
             };
             /** @description Запрос отклонён CSRF-проверкой */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    notificationsList: {
+        parameters: {
+            query?: {
+                /** @description true — только непрочитанные, false — только прочитанные */
+                unread?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Список уведомлений */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationListResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    notificationsReadAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Все уведомления прочитаны */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadAllNotificationsResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    notificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Уведомление прочитано */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Уведомление не найдено */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1670,6 +1965,51 @@ export interface operations {
             };
             /** @description Доступ только для ADMIN */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    dashboardGet: {
+        parameters: {
+            query?: {
+                /** @description Начало периода включительно (ISO 8601) */
+                from?: string;
+                /** @description Конец периода исключительно (ISO 8601) */
+                to?: string;
+                /** @description Фильтр по мероприятию организатора */
+                eventId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Данные сводки */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

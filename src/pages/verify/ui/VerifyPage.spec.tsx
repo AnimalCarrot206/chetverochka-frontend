@@ -1,6 +1,7 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ThemeProvider } from '@/features/theme/model/ThemeProvider';
 import { VerifyPage } from './VerifyPage';
 
 afterEach(() => {
@@ -32,7 +33,9 @@ describe('VerifyPage', () => {
 
     render(
       <MemoryRouter initialEntries={['/verify']}>
-        <VerifyPage />
+        <ThemeProvider>
+          <VerifyPage />
+        </ThemeProvider>
       </MemoryRouter>,
     );
 
@@ -49,12 +52,12 @@ describe('VerifyPage', () => {
     window.history.replaceState(null, '', '/verify');
     render(
       <MemoryRouter initialEntries={['/verify']}>
-        <VerifyPage />
+        <ThemeProvider>
+          <VerifyPage />
+        </ThemeProvider>
       </MemoryRouter>,
     );
     expect(screen.getByText('Не удалось подтвердить почту')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Отправить письмо повторно' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Отправить письмо повторно' })).toBeInTheDocument();
   });
 });

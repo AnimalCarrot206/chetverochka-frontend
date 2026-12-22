@@ -113,12 +113,31 @@ export interface ApiRequestOptions {
   body?: unknown;
   signal?: AbortSignal;
   headers?: Record<string, string>;
+  query?: Record<string, string | number | boolean | undefined>;
+  pathParams?: Record<string, string>;
   skipAuthRefresh?: boolean;
 }
 
-function resolveUrl(path: ApiPath): string {
-  const relative = path.startsWith('/api/') ? path.slice(4) : path;
-  return `${API_BASE_URL}${relative}`;
+function resolveUrl(path: ApiPath, options: ApiRequestOptions): string {
+  let resolvedPath: string = path;
+  if (options.pathParams !== undefined) {
+    for (const [name, value] of Object.entries(options.pathParams)) {
+      resolvedPath = resolvedPath.replace(`{${name}}`, encodeURIComponent(value));
+    }
+  }
+  const relative = resolvedPath.startsWith('/api/') ? resolvedPath.slice(4) : resolvedPath;
+  const baseUrl = `${API_BASE_URL}${relative}`;
+  if (options.query === undefined) {
+    return baseUrl;
+  }
+  const search = new URLSearchParams();
+  for (const [name, value] of Object.entries(options.query)) {
+    if (value !== undefined) {
+      search.set(name, String(value));
+    }
+  }
+  const queryString = search.toString();
+  return queryString === '' ? baseUrl : `${baseUrl}?${queryString}`;
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -135,7 +154,7 @@ async function readJson(response: Response): Promise<unknown> {
 
 async function performRefresh(): Promise<AuthResponse['data'] | null> {
   try {
-    const response = await fetch(resolveUrl('/api/auth/refresh'), {
+    const response = await fetch(resolveUrl('/api/auth/refresh', {}), {
       method: 'POST',
       headers: {
         Accept: 'application/json',
@@ -205,7 +224,7 @@ function buildBody(options: ApiRequestOptions): BodyInit | undefined {
 }
 
 function send(path: ApiPath, method: string, options: ApiRequestOptions): Promise<Response> {
-  return fetch(resolveUrl(path), {
+  return fetch(resolveUrl(path, options), {
     method,
     headers: buildHeaders(path, method, options),
     body: buildBody(options),
@@ -225,10 +244,7 @@ async function parseResponse<T>(response: Response): Promise<T> {
   return payload as T;
 }
 
-export async function apiRequest<T>(
-  path: ApiPath,
-  options: ApiRequestOptions = {},
-): Promise<T> {
+export async function apiRequest<T>(path: ApiPath, options: ApiRequestOptions = {}): Promise<T> {
   const method = (options.method ?? 'GET').toUpperCase();
   const canRefresh = !NO_REFRESH_PATHS.has(path) && options.skipAuthRefresh !== true;
 

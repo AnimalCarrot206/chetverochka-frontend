@@ -2,6 +2,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ThemeProvider } from '@/features/theme/model/ThemeProvider';
 import { ResetPasswordPage } from './ResetPasswordPage';
 
 afterEach(() => {
@@ -14,10 +15,12 @@ afterEach(() => {
 function renderResetPage() {
   render(
     <MemoryRouter initialEntries={['/reset-password']}>
-      <Routes>
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/login" element={<div>Страница входа</div>} />
-      </Routes>
+      <ThemeProvider>
+        <Routes>
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/login" element={<div>Страница входа</div>} />
+        </Routes>
+      </ThemeProvider>
     </MemoryRouter>,
   );
 }

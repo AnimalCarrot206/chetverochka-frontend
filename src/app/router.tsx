@@ -1,15 +1,18 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { AppShell } from '@/features/auth/ui/AppShell';
 import { RequireAuth } from '@/features/auth/ui/RequireAuth';
+import { RequireRole } from '@/features/auth/ui/RequireRole';
+import { AppLayout } from '@/widgets/app-layout/ui/AppLayout';
+import { AdminUsersPage } from '@/pages/admin-users/ui/AdminUsersPage';
+import { DashboardPage } from '@/pages/dashboard/ui/DashboardPage';
+import { ErrorPage } from '@/pages/errors/ui/ErrorPage';
+import { NotFoundPage } from '@/pages/errors/ui/NotFoundPage';
 import { ForgotPasswordPage } from '@/pages/forgot-password/ui/ForgotPasswordPage';
 import { LoginPage } from '@/pages/login/ui/LoginPage';
+import { NotificationsPage } from '@/pages/notifications/ui/NotificationsPage';
 import { ProfilePage } from '@/pages/profile/ui/ProfilePage';
 import { RegisterPage } from '@/pages/register/ui/RegisterPage';
 import { ResetPasswordPage } from '@/pages/reset-password/ui/ResetPasswordPage';
 import { VerifyPage } from '@/pages/verify/ui/VerifyPage';
-import { DashboardPage } from '@/pages/dashboard/ui/DashboardPage';
-import { ErrorPage } from '@/pages/errors/ui/ErrorPage';
-import { NotFoundPage } from '@/pages/errors/ui/NotFoundPage';
 
 export function AppRouter() {
   return (
@@ -21,9 +24,13 @@ export function AppRouter() {
       <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       <Route element={<RequireAuth />}>
-        <Route element={<AppShell />}>
+        <Route element={<AppLayout />}>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route element={<RequireRole allow={['ADMIN']} />}>
+            <Route path="/admin/users" element={<AdminUsersPage />} />
+          </Route>
         </Route>
       </Route>
 
@@ -33,7 +40,7 @@ export function AppRouter() {
           <ErrorPage
             code="403"
             title="Доступ запрещён"
-            description="У вашей учётной записи нет прав на этот раздел."
+            description="У вашей учётной записи нет прав на этот раздел. Вернитесь на главную или войдите под другой учётной записью."
           />
         }
       />

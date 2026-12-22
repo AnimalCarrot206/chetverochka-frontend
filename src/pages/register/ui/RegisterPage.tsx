@@ -21,10 +21,9 @@ const registerSchema = z
       .trim()
       .min(1, 'Укажите электронную почту')
       .pipe(
-        z.email('Некорректный адрес электронной почты').max(
-          254,
-          'Адрес электронной почты слишком длинный',
-        ),
+        z
+          .email('Некорректный адрес электронной почты')
+          .max(254, 'Адрес электронной почты слишком длинный'),
       ),
     password: z
       .string()
@@ -173,8 +172,8 @@ export function RegisterPage() {
           <CardContent className="flex flex-col gap-4">
             <AuthAlert variant="success" title="Проверьте почту">
               <p>
-                Мы отправили письмо со ссылкой подтверждения на {registeredEmail}. Перейдите по ссылке
-                из письма.
+                Мы отправили письмо со ссылкой подтверждения на {registeredEmail}. Перейдите по
+                ссылке из письма.
               </p>
               {registeredRole === 'SUPPLIER' ? (
                 <p>
@@ -204,7 +203,9 @@ export function RegisterPage() {
       <Card>
         <CardHeader>
           <CardTitle>Регистрация</CardTitle>
-          <CardDescription>Создайте учётную запись. Роль администратора недоступна.</CardDescription>
+          <CardDescription>
+            Создайте учётную запись. Роль администратора недоступна.
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {formError !== null ? <AuthAlert variant="error">{formError}</AuthAlert> : null}

@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as AuthApiModule from '@/features/auth/api/authApi';
 import type { RegisterRequest, RegisterResponse } from '@/features/auth/api/authApi';
+import { ThemeProvider } from '@/features/theme/model/ThemeProvider';
 import { ApiError } from '@/shared/api/client';
 import { RegisterPage } from './RegisterPage';
 
@@ -27,7 +28,9 @@ afterEach(() => {
 function renderRegisterPage() {
   render(
     <MemoryRouter initialEntries={['/register']}>
-      <RegisterPage />
+      <ThemeProvider>
+        <RegisterPage />
+      </ThemeProvider>
     </MemoryRouter>,
   );
 }
@@ -65,9 +68,7 @@ describe('RegisterPage', () => {
     await user.type(screen.getByLabelText('Имя и фамилия'), 'Анна Организатор');
     await user.click(screen.getByRole('button', { name: 'Зарегистрироваться' }));
 
-    expect(
-      await screen.findByText('Адрес электронной почты уже используется'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Адрес электронной почты уже используется')).toBeInTheDocument();
     expect(screen.getByLabelText('Электронная почта')).toHaveValue('taken@example.com');
     expect(authApiMocks.register).toHaveBeenCalledWith({
       email: 'taken@example.com',

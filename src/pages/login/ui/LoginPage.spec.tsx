@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/shared/api/client';
 import { LoginPage } from '@/pages/login/ui/LoginPage';
 import { AuthContext, type AuthContextValue } from '@/features/auth/model/auth-context';
+import { ThemeProvider } from '@/features/theme/model/ThemeProvider';
 
 afterEach(() => {
   cleanup();
@@ -24,9 +25,11 @@ function renderLogin(overrides: Partial<AuthContextValue> = {}) {
   };
   render(
     <MemoryRouter initialEntries={['/login']}>
-      <AuthContext.Provider value={value}>
-        <LoginPage />
-      </AuthContext.Provider>
+      <ThemeProvider>
+        <AuthContext.Provider value={value}>
+          <LoginPage />
+        </AuthContext.Provider>
+      </ThemeProvider>
     </MemoryRouter>,
   );
   return value;
@@ -64,8 +67,6 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: 'Войти' }));
 
     expect(await screen.findByText('Подтвердите адрес электронной почты')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Отправить письмо повторно' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Отправить письмо повторно' })).toBeInTheDocument();
   });
 });

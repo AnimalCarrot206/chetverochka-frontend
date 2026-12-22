@@ -5,10 +5,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { changePassword, updateMe } from '@/entities/user/api/userApi';
 import { useProfileQuery } from '@/entities/user/api/userQueries';
-import {
-  ACCOUNT_STATUS_LABELS,
-  ROLE_LABELS,
-} from '@/entities/user/model/types';
+import { ACCOUNT_STATUS_LABELS, ROLE_LABELS } from '@/entities/user/model/types';
 import { ApiError } from '@/shared/api/client';
 import { formatDateTime } from '@/shared/lib/format';
 import { Badge } from '@/shared/ui/badge';
@@ -139,7 +136,8 @@ export function ProfilePage() {
         newPassword: values.newPassword,
       });
       passwordForm.reset({ currentPassword: '', newPassword: '' });
-      setPasswordSuccess('Пароль изменён. Другие активные сеансы завершены.');
+      setPasswordSuccess('Пароль изменён. Войдите снова с новым паролем.');
+      await auth.logout('Пароль изменён. Войдите снова с новым паролем.');
     } catch (error: unknown) {
       if (error instanceof ApiError && error.status === 400) {
         const fieldErrors = getServerFieldErrors(error);
@@ -171,17 +169,12 @@ export function ProfilePage() {
   const passwordErrors = passwordForm.formState.errors;
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 px-4 py-8 text-foreground sm:px-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Профиль</h1>
-          <p className="text-sm text-muted-foreground">
-            Личные данные, статус учётной записи и пароль.
-          </p>
-        </div>
-        <Button type="button" variant="outline" onClick={() => void auth.logout()}>
-          Выйти
-        </Button>
+    <main className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 px-4 py-6 text-foreground sm:px-6 lg:py-8">
+      <header className="flex min-w-0 flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Профиль</h1>
+        <p className="text-sm text-muted-foreground">
+          Личные данные, статус учётной записи и пароль.
+        </p>
       </header>
 
       <Card>
@@ -216,10 +209,15 @@ export function ProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle>Редактирование профиля</CardTitle>
-          <CardDescription>Имя и телефон можно изменить. Почта и роль неизменяемы.</CardDescription>
+          <CardDescription>
+            Имя и телефон можно изменить. Почта и роль неизменяемы. После смены пароля потребуется
+            войти заново.
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          {profileSuccess !== null ? <AuthAlert variant="success">{profileSuccess}</AuthAlert> : null}
+          {profileSuccess !== null ? (
+            <AuthAlert variant="success">{profileSuccess}</AuthAlert>
+          ) : null}
           {profileError !== null ? <AuthAlert variant="error">{profileError}</AuthAlert> : null}
           {conflict ? (
             <AuthAlert variant="warning" title="Данные уже изменены">
@@ -260,9 +258,7 @@ export function ProfilePage() {
                 autoComplete="name"
                 className={controlClassName}
                 aria-invalid={profileErrors.fullName ? true : undefined}
-                aria-describedby={
-                  profileErrors.fullName ? 'profile-full-name-error' : undefined
-                }
+                aria-describedby={profileErrors.fullName ? 'profile-full-name-error' : undefined}
                 {...profileForm.register('fullName')}
               />
             </FormField>
@@ -291,7 +287,9 @@ export function ProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle>Смена пароля</CardTitle>
-          <CardDescription>Пароль от 12 до 128 символов.</CardDescription>
+          <CardDescription>
+            Пароль от 12 до 128 символов. Все сеансы будут завершены.
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {passwordSuccess !== null ? (

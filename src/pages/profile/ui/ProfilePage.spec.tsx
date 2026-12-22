@@ -105,9 +105,7 @@ describe('ProfilePage', () => {
       fullName: 'Актуальное имя',
       version: 4,
     };
-    const refreshUser = vi
-      .fn<AuthContextValue['refreshUser']>()
-      .mockResolvedValue(freshUser);
+    const refreshUser = vi.fn<AuthContextValue['refreshUser']>().mockResolvedValue(freshUser);
     renderProfile({ refreshUser });
 
     const fullNameInput = screen.getByLabelText('Имя и фамилия');
@@ -122,5 +120,24 @@ describe('ProfilePage', () => {
       expect(refreshUser).toHaveBeenCalledTimes(1);
     });
     expect(screen.getByLabelText('Имя и фамилия')).toHaveValue('Актуальное имя');
+  });
+
+  it('requires signing in again after a password change', async () => {
+    const user = userEvent.setup();
+    apiMocks.changePassword.mockResolvedValue({ data: { ok: true } });
+    const logout = vi.fn<AuthContextValue['logout']>().mockResolvedValue(undefined);
+    renderProfile({ logout });
+
+    await user.type(screen.getByLabelText('Текущий пароль'), 'Old-Password-2026');
+    await user.type(screen.getByLabelText('Новый пароль'), 'New-Password-2026');
+    await user.click(screen.getByRole('button', { name: 'Сменить пароль' }));
+
+    await waitFor(() => {
+      expect(logout).toHaveBeenCalledWith('Пароль изменён. Войдите снова с новым паролем.');
+    });
+    expect(apiMocks.changePassword).toHaveBeenCalledWith({
+      currentPassword: 'Old-Password-2026',
+      newPassword: 'New-Password-2026',
+    });
   });
 });

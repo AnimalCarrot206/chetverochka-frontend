@@ -8,7 +8,7 @@ export interface AuthContextValue {
   status: AccountStatus | null;
   isLoading: boolean;
   login(input: LoginRequest): Promise<User>;
-  logout(): Promise<void>;
+  logout(notice?: string): Promise<void>;
   updateUser(user: User): void;
   refreshUser(): Promise<User>;
 }

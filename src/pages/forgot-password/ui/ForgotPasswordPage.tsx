@@ -16,7 +16,11 @@ const forgotSchema = z.object({
     .string()
     .trim()
     .min(1, 'Укажите электронную почту')
-    .pipe(z.email('Некорректный адрес электронной почты').max(254, 'Адрес электронной почты слишком длинный')),
+    .pipe(
+      z
+        .email('Некорректный адрес электронной почты')
+        .max(254, 'Адрес электронной почты слишком длинный'),
+    ),
 });
 
 type ForgotValues = z.infer<typeof forgotSchema>;
@@ -54,15 +58,11 @@ export function ForgotPasswordPage() {
       <Card>
         <CardHeader>
           <CardTitle>Восстановление пароля</CardTitle>
-          <CardDescription>
-            Укажите адрес почты — отправим ссылку для смены пароля.
-          </CardDescription>
+          <CardDescription>Укажите адрес почты — отправим ссылку для смены пароля.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {sent ? (
-            <AuthAlert variant="success">
-              Если адрес зарегистрирован, письмо отправлено.
-            </AuthAlert>
+            <AuthAlert variant="success">Если адрес зарегистрирован, письмо отправлено.</AuthAlert>
           ) : null}
 
           {formError !== null ? <AuthAlert variant="error">{formError}</AuthAlert> : null}

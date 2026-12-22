@@ -1,12 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getMe } from '@/entities/user/api/userApi';
 import { userQueryKey, type User } from '@/entities/user/model/types';
@@ -107,16 +100,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyUser],
   );
 
-  const logout = useCallback(async (): Promise<void> => {
-    try {
-      await logoutRequest();
-    } catch {
-      // Локальную сессию очищаем даже при недоступности сервера.
-    }
-    clearAccessToken();
-    applyUser(null);
-    void navigate('/login', { replace: true });
-  }, [applyUser, navigate]);
+  const logout = useCallback(
+    async (notice?: string): Promise<void> => {
+      try {
+        await logoutRequest();
+      } catch {
+        // Локальную сессию очищаем даже при недоступности сервера.
+      }
+      clearAccessToken();
+      applyUser(null);
+      void navigate('/login', {
+        replace: true,
+        state: notice === undefined ? null : { message: notice, from: '/' },
+      });
+    },
+    [applyUser, navigate],
+  );
 
   const updateUser = useCallback(
     (next: User): void => {
