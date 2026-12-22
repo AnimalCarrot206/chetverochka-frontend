@@ -1074,6 +1074,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orders/free": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Очередь свободных готовых заказов (только курьер, без цен) */
+        get: operations["ordersFreeList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{oid}/pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Начать сборку заказа (PAID → PACKING) */
+        post: operations["ordersPack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{oid}/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Завершить сборку: создать посылки и перевести заказ в READY */
+        post: operations["ordersReady"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{oid}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Атомарно взять свободный заказ курьеру */
+        post: operations["ordersClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{oid}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Вернуть заказ в очередь (только до первого забора) */
+        post: operations["ordersRelease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deliveries/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Маршрутный лист курьера */
+        get: operations["deliveriesRoute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{oid}/parcels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Посылки заказа */
+        get: operations["ordersParcelsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/parcels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Карточка посылки */
+        get: operations["parcelsGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/parcels/{id}/pickup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Отметить забор посылки (PREPARED → PICKED_UP) */
+        post: operations["parcelsPickup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/requests/{rid}/orders": {
         parameters: {
             query?: never;
@@ -1505,7 +1658,7 @@ export interface components {
         };
         VersionDto: {
             /**
-             * @description Актуальная версия пользователя
+             * @description Актуальная версия объекта
              * @example 1
              */
             version: number;
@@ -2492,18 +2645,6 @@ export interface components {
             /** @example Появились более выгодные предложения */
             reason: string;
         };
-        CreateOrdersDto: {
-            /**
-             * @description Актуальная версия заявки
-             * @example 8
-             */
-            version: number;
-            /**
-             * @description Номер утверждённой версии сметы
-             * @example 1
-             */
-            revisionNo: number;
-        };
         OrderLineDto: {
             /** Format: uuid */
             id: string;
@@ -2565,6 +2706,165 @@ export interface components {
             createdAt: string;
             lines: components["schemas"]["OrderLineDto"][];
         };
+        FreeOrdersResponseDto: {
+            data: components["schemas"]["OrderDto"][];
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        PackOrderDto: {
+            /**
+             * @description Актуальная версия заказа
+             * @example 2
+             */
+            version: number;
+        };
+        OrderResponseDto: {
+            data: components["schemas"]["OrderDto"];
+        };
+        ParcelLineAllocationDto: {
+            /**
+             * Format: uuid
+             * @description Строка заказа
+             */
+            orderLineId: string;
+            /**
+             * @description Количество в посылке (DECIMAL 12,3 строкой)
+             * @example 2.000
+             */
+            quantity: string;
+        };
+        ParcelAllocationDto: {
+            lines: components["schemas"]["ParcelLineAllocationDto"][];
+        };
+        ReadyOrderDto: {
+            /**
+             * @description Актуальная версия заказа
+             * @example 3
+             */
+            version: number;
+            parcels: components["schemas"]["ParcelAllocationDto"][];
+        };
+        ParcelLineDto: {
+            /** Format: uuid */
+            orderLineId: string;
+            /** @example Стаканы */
+            name: string;
+            /** @example шт */
+            unitCode: string;
+            /** @example 2.000 */
+            quantity: string;
+        };
+        ParcelDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderId: string;
+            /** @example 1 */
+            number: number;
+            /**
+             * @example PREPARED
+             * @enum {string}
+             */
+            status: "PREPARED" | "PICKED_UP" | "DELIVERED" | "ISSUE" | "ACCEPTED";
+            /** @example 1 */
+            version: number;
+            /** Format: date-time */
+            pickedAt: string | null;
+            /** Format: date-time */
+            deliveredAt: string | null;
+            /** Format: date-time */
+            acceptedAt: string | null;
+            lines: components["schemas"]["ParcelLineDto"][];
+        };
+        OrderWithParcelsDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            revisionId: string;
+            /** Format: uuid */
+            requestId: string;
+            /** Format: uuid */
+            supplierId: string;
+            /** Format: uuid */
+            courierId: string | null;
+            /** @example Москва, склад 1 */
+            pickup: string;
+            /** @example Москва, зал А */
+            destination: string;
+            /**
+             * @description Не возвращается курьеру
+             * @example 100.00
+             */
+            delivery?: string;
+            /**
+             * @description Не возвращается курьеру
+             * @example 636.50
+             */
+            total?: string;
+            /**
+             * @example AWAITING_PAYMENT
+             * @enum {string}
+             */
+            status: "AWAITING_PAYMENT" | "PAID" | "PACKING" | "READY" | "IN_DELIVERY" | "DELIVERED" | "ACCEPTED";
+            /** @example 1 */
+            version: number;
+            /**
+             * Format: date-time
+             * @description Не возвращается курьеру
+             */
+            paidAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            lines: components["schemas"]["OrderLineDto"][];
+            parcels: components["schemas"]["ParcelDto"][];
+        };
+        OrderWithParcelsResponseDto: {
+            data: components["schemas"]["OrderWithParcelsDto"];
+        };
+        ReleaseOrderResultDto: {
+            /** @example true */
+            ok: boolean;
+        };
+        ReleaseOrderResponseDto: {
+            data: components["schemas"]["ReleaseOrderResultDto"];
+        };
+        DeliveryStopDto: {
+            /** Format: uuid */
+            orderId: string;
+            parcelIds: string[];
+            /**
+             * @example PICKUP
+             * @enum {string}
+             */
+            kind: "PICKUP" | "DELIVERY";
+            /** @example Москва, склад 1 */
+            address: string;
+            /** Format: date-time */
+            deadline: string;
+        };
+        DeliveryRouteDto: {
+            stops: components["schemas"]["DeliveryStopDto"][];
+        };
+        DeliveryRouteResponseDto: {
+            data: components["schemas"]["DeliveryRouteDto"];
+        };
+        ParcelListResponseDto: {
+            data: components["schemas"]["ParcelDto"][];
+        };
+        ParcelResponseDto: {
+            data: components["schemas"]["ParcelDto"];
+        };
+        CreateOrdersDto: {
+            /**
+             * @description Актуальная версия заявки
+             * @example 8
+             */
+            version: number;
+            /**
+             * @description Номер утверждённой версии сметы
+             * @example 1
+             */
+            revisionNo: number;
+        };
         CreateOrdersResultDto: {
             orders: components["schemas"]["OrderDto"][];
             /** @example 9 */
@@ -2576,9 +2876,6 @@ export interface components {
         OrderListResponseDto: {
             data: components["schemas"]["OrderDto"][];
             meta: components["schemas"]["ListMetaDto"];
-        };
-        OrderResponseDto: {
-            data: components["schemas"]["OrderDto"];
         };
         PayOrderDto: {
             /**
@@ -7292,6 +7589,557 @@ export interface operations {
                 };
             };
             /** @description VERSION_CONFLICT, INVALID_STATE или уже есть заказы */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ordersFreeList: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Свободные заказы */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreeOrdersResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для COURIER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ordersPack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                oid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackOrderDto"];
+            };
+        };
+        responses: {
+            /** @description Заказ в сборке */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для SUPPLIER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заказ не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description VERSION_CONFLICT или INVALID_STATE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ordersReady: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                oid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadyOrderDto"];
+            };
+        };
+        responses: {
+            /** @description Заказ готов к доставке */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderWithParcelsResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для SUPPLIER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заказ не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description VERSION_CONFLICT или INVALID_STATE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ALLOCATION_MISMATCH: разбивка не совпадает с заказом */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ordersClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                oid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            /** @description Заказ назначен курьеру */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для COURIER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заказ не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ALREADY_CLAIMED, INVALID_STATE или VERSION_CONFLICT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ordersRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                oid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            /** @description Назначение снято */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseOrderResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для COURIER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заказ не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description VERSION_CONFLICT или INVALID_STATE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    deliveriesRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Упорядоченные точки маршрута */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryRouteResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для COURIER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ordersParcelsList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                oid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Посылки заказа */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParcelListResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Роль не имеет доступа */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заказ не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    parcelsGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Посылка */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParcelResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Роль не имеет доступа */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Посылка не найдена */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    parcelsPickup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            /** @description Посылка забрана */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParcelResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для COURIER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Посылка не найдена */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description VERSION_CONFLICT или INVALID_STATE */
             409: {
                 headers: {
                     [name: string]: unknown;

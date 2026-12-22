@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { errorToMessage } from '@/features/auth/lib/formErrors';
 import { useAuth } from '@/features/auth/model/auth-context';
 import { useOrderQuery } from '@/features/orders/api/orderQueries';
+import { SupplierPackingPanel } from '@/features/deliveries/ui/SupplierPackingPanel';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
 import { ORDER_STATUS_LABELS, formatStatusLabel } from '@/shared/lib/labels';
 import { Badge } from '@/shared/ui/badge';
@@ -20,6 +21,7 @@ export function OrderDetailsPage() {
 
   const order = query.data?.data;
   const isOrganizer = auth.user.role === 'ORGANIZER';
+  const isSupplier = auth.user.role === 'SUPPLIER';
   const canOpenRequest = isOrganizer || auth.user.role === 'PURCHASER';
   const hasPricing = order?.total !== undefined;
   const paymentLabel =
@@ -163,6 +165,8 @@ export function OrderDetailsPage() {
               ) : null}
             </CardContent>
           </Card>
+
+          {isSupplier ? <SupplierPackingPanel order={order} /> : null}
 
           <Card className="min-w-0">
             <CardHeader>

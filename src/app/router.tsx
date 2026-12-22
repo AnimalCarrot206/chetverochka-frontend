@@ -4,7 +4,9 @@ import { RequireRole } from '@/features/auth/ui/RequireRole';
 import { AppLayout } from '@/widgets/app-layout/ui/AppLayout';
 import { AdminCatalogPage } from '@/pages/admin-catalog/ui/AdminCatalogPage';
 import { AdminUsersPage } from '@/pages/admin-users/ui/AdminUsersPage';
+import { DeliveriesPage } from '@/pages/deliveries/ui/DeliveriesPage';
 import { DashboardPage } from '@/pages/dashboard/ui/DashboardPage';
+import { DeliveryRoutePage } from '@/pages/delivery-route/ui/DeliveryRoutePage';
 import { ErrorPage } from '@/pages/errors/ui/ErrorPage';
 import { NotFoundPage } from '@/pages/errors/ui/NotFoundPage';
 import { EventDetailsPage } from '@/pages/event-details/ui/EventDetailsPage';
@@ -25,6 +27,7 @@ import { RequestDetailsPage } from '@/pages/request-details/ui/RequestDetailsPag
 import { RequestReviewPage } from '@/pages/request-review/ui/RequestReviewPage';
 import { RequestsPage } from '@/pages/requests/ui/RequestsPage';
 import { ResetPasswordPage } from '@/pages/reset-password/ui/ResetPasswordPage';
+import { FreeOrdersPage } from '@/pages/free-orders/ui/FreeOrdersPage';
 import { FreeRequestsPage } from '@/pages/free-requests/ui/FreeRequestsPage';
 import { SuppliersPage } from '@/pages/suppliers/ui/SuppliersPage';
 import { VerifyPage } from '@/pages/verify/ui/VerifyPage';
@@ -56,6 +59,11 @@ export function AppRouter() {
             <Route path="/requests/:id" element={<RequestDetailsPage />} />
             <Route path="/requests/:id/comparison" element={<RequestComparisonPage />} />
             <Route path="/requests/:id/review" element={<RequestReviewPage />} />
+          </Route>
+          <Route element={<RequireRole allow={['COURIER']} />}>
+            <Route path="/orders/free" element={<FreeOrdersPage />} />
+            <Route path="/deliveries" element={<DeliveriesPage />} />
+            <Route path="/deliveries/route" element={<DeliveryRoutePage />} />
           </Route>
           <Route
             element={<RequireRole allow={['ORGANIZER', 'PURCHASER', 'SUPPLIER', 'COURIER']} />}

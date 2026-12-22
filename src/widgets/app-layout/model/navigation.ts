@@ -5,6 +5,7 @@ import {
   Inbox,
   LayoutDashboard,
   Mail,
+  Map as MapIcon,
   Package,
   ShoppingCart,
   Tags,
@@ -40,6 +41,9 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     icon: ShoppingCart,
     roles: ['ORGANIZER', 'PURCHASER', 'SUPPLIER', 'COURIER'],
   },
+  { to: '/orders/free', label: 'Свободные заказы', icon: Package, roles: ['COURIER'], end: true },
+  { to: '/deliveries', label: 'Доставки', icon: Truck, roles: ['COURIER'] },
+  { to: '/deliveries/route', label: 'Маршрут', icon: MapIcon, roles: ['COURIER'] },
   { to: '/invitations', label: 'Приглашения', icon: Mail, roles: ['SUPPLIER'] },
   {
     to: '/products',
