@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { errorToMessage } from '@/features/auth/lib/formErrors';
 import {
+  useDeliverParcel,
   useDeliveryRouteQuery,
   useOrderParcelsQuery,
   usePickupParcel,
@@ -29,6 +30,7 @@ function RouteStopCard({
 }) {
   const parcelsQuery = useOrderParcelsQuery(stop.orderId);
   const pickup = usePickupParcel();
+  const deliver = useDeliverParcel();
   const [error, setError] = useState<string | null>(null);
   const isPickup = stop.kind === 'PICKUP';
   const parcels = (parcelsQuery.data?.data ?? []).filter((parcel) =>
@@ -127,10 +129,37 @@ function RouteStopCard({
             : parcels.map((parcel) => (
                 <div
                   key={parcel.id}
-                  className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3"
+                  className="flex min-w-0 flex-col gap-2 rounded-lg border border-border p-3"
                 >
-                  <span className="font-medium">Посылка №{parcel.number}</span>
-                  <Badge variant="secondary">{formatStatusLabel(parcel.status)}</Badge>
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium">Посылка №{parcel.number}</span>
+                    <Badge variant="secondary">{formatStatusLabel(parcel.status)}</Badge>
+                  </div>
+                  {parcel.status === 'PICKED_UP' ? (
+                    <Button
+                      type="button"
+                      size="lg"
+                      className="w-full sm:w-auto"
+                      disabled={deliver.isPending}
+                      onClick={() => {
+                        setError(null);
+                        deliver.mutate(
+                          { parcelId: parcel.id, version: parcel.version, orderId: stop.orderId },
+                          {
+                            onError: (mutationError) => {
+                              setError(errorToMessage(mutationError));
+                              void parcelsQuery.refetch();
+                              onRefresh();
+                            },
+                          },
+                        );
+                      }}
+                    >
+                      {deliver.isPending && deliver.variables.parcelId === parcel.id
+                        ? 'Отмечаем…'
+                        : 'Доставлено'}
+                    </Button>
+                  ) : null}
                 </div>
               ))}
         </div>

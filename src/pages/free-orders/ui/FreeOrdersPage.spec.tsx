@@ -18,6 +18,10 @@ const deliveryMocks = vi.hoisted(() => ({
   getOrderParcels: vi.fn(),
   getParcel: vi.fn(),
   pickupParcel: vi.fn(),
+  deliverParcel: vi.fn(),
+  acceptParcel: vi.fn(),
+  createParcelIssue: vi.fn(),
+  resolveIssue: vi.fn(),
 }));
 
 vi.mock('@/features/deliveries/api/deliveryApi', () => deliveryMocks);

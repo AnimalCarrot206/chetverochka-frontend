@@ -2,6 +2,9 @@ import { apiRequest } from '@/shared/api/client';
 import type { components } from '@/shared/api/generated';
 
 export type Parcel = components['schemas']['ParcelDto'];
+export type Issue = components['schemas']['IssueDto'];
+export type CreateIssueInput = components['schemas']['CreateIssueDto'];
+export type ResolveIssueInput = components['schemas']['ResolveIssueDto'];
 export type ReadyOrderInput = components['schemas']['ReadyOrderDto'];
 export type ReadyOrderResponse = components['schemas']['OrderWithParcelsResponseDto'];
 export type FreeOrdersResponse = components['schemas']['FreeOrdersResponseDto'];
@@ -91,6 +94,41 @@ export function pickupParcel(id: string, body: { version: number }): Promise<Par
   return apiRequest<ParcelResponse>('/api/parcels/{id}/pickup', {
     method: 'POST',
     pathParams: { id },
+    body,
+  });
+}
+
+export function deliverParcel(id: string, body: { version: number }): Promise<ParcelResponse> {
+  return apiRequest<ParcelResponse>('/api/parcels/{id}/deliver', {
+    method: 'POST',
+    pathParams: { id },
+    body,
+  });
+}
+
+export function acceptParcel(id: string, body: { version: number }): Promise<ParcelResponse> {
+  return apiRequest<ParcelResponse>('/api/parcels/{id}/accept', {
+    method: 'POST',
+    pathParams: { id },
+    body,
+  });
+}
+
+export function createParcelIssue(
+  parcelId: string,
+  body: CreateIssueInput,
+): Promise<ParcelResponse> {
+  return apiRequest<ParcelResponse>('/api/parcels/{id}/issues', {
+    method: 'POST',
+    pathParams: { id: parcelId },
+    body,
+  });
+}
+
+export function resolveIssue(issueId: string, body: ResolveIssueInput): Promise<ParcelResponse> {
+  return apiRequest<ParcelResponse>('/api/issues/{id}/resolve', {
+    method: 'POST',
+    pathParams: { id: issueId },
     body,
   });
 }

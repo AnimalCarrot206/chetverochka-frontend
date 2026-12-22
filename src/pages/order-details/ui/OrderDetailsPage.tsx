@@ -1,8 +1,11 @@
 import { RefreshCw } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { errorToMessage } from '@/features/auth/lib/formErrors';
 import { useAuth } from '@/features/auth/model/auth-context';
 import { useOrderQuery } from '@/features/orders/api/orderQueries';
+import { useRequestCommand, useRequestQuery } from '@/features/requests/api/requestQueries';
+import { OrderParcelsPanel } from '@/features/deliveries/ui/OrderParcelsPanel';
 import { SupplierPackingPanel } from '@/features/deliveries/ui/SupplierPackingPanel';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
 import { ORDER_STATUS_LABELS, formatStatusLabel } from '@/shared/lib/labels';
@@ -14,6 +17,13 @@ export function OrderDetailsPage() {
   const { id = '' } = useParams();
   const auth = useAuth();
   const query = useOrderQuery(id);
+  const isOrganizerRole = auth.user?.role === 'ORGANIZER';
+  const isPurchaser = auth.user?.role === 'PURCHASER';
+  const canOpenRequest = isOrganizerRole || isPurchaser;
+  const requestId = query.data?.data.requestId;
+  const requestQuery = useRequestQuery(canOpenRequest ? requestId : undefined);
+  const requestCommand = useRequestCommand(requestId ?? '');
+  const [actionError, setActionError] = useState<string | null>(null);
 
   if (auth.user === null) {
     return null;
@@ -22,7 +32,13 @@ export function OrderDetailsPage() {
   const order = query.data?.data;
   const isOrganizer = auth.user.role === 'ORGANIZER';
   const isSupplier = auth.user.role === 'SUPPLIER';
-  const canOpenRequest = isOrganizer || auth.user.role === 'PURCHASER';
+  const showParcels =
+    order !== undefined &&
+    (order.status === 'READY' ||
+      order.status === 'IN_DELIVERY' ||
+      order.status === 'DELIVERED' ||
+      order.status === 'ACCEPTED');
+  const completedRequest = requestQuery.data?.data;
   const hasPricing = order?.total !== undefined;
   const paymentLabel =
     order?.status === 'AWAITING_PAYMENT'
@@ -130,6 +146,33 @@ export function OrderDetailsPage() {
                   </div>
                 ) : null}
               </dl>
+              {isOrganizer && completedRequest?.status === 'COMPLETED' ? (
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-muted-foreground">Заявка завершена.</span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={requestCommand.isPending}
+                      onClick={() => {
+                        setActionError(null);
+                        requestCommand.mutate(
+                          { type: 'archive', version: completedRequest.version },
+                          {
+                            onError: (error: unknown) => {
+                              setActionError(errorToMessage(error));
+                              void requestQuery.refetch();
+                            },
+                          },
+                        );
+                      }}
+                    >
+                      Архивировать заявку
+                    </Button>
+                  </div>
+                  {actionError !== null ? <p role="alert">{actionError}</p> : null}
+                </div>
+              ) : null}
             </CardContent>
           </Card>
 
@@ -167,6 +210,14 @@ export function OrderDetailsPage() {
           </Card>
 
           {isSupplier ? <SupplierPackingPanel order={order} /> : null}
+
+          {showParcels && (isOrganizer || isPurchaser) ? (
+            <OrderParcelsPanel
+              orderId={order.id}
+              canAccept={isOrganizer}
+              canResolve={isPurchaser}
+            />
+          ) : null}
 
           <Card className="min-w-0">
             <CardHeader>

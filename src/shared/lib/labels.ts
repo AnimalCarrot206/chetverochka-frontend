@@ -46,6 +46,12 @@ export const EVENT_STATUS_LABELS: Record<string, string> = {
   ARCHIVED: 'В архиве',
 };
 
+export const ISSUE_KIND_LABELS: Record<string, string> = {
+  SHORTAGE: 'Недостача',
+  DAMAGED: 'Повреждение',
+  REFUSED: 'Отказ',
+};
+
 export const DECISION_KIND_LABELS: Record<string, string> = {
   APPROVE: 'Утверждено',
   REJECT: 'Отклонено',

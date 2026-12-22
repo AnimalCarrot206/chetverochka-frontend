@@ -2,7 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/model/auth-context';
 import { orderQueryKey } from '@/features/orders/api/orderQueries';
 import {
+  acceptParcel,
   claimOrder,
+  createParcelIssue,
+  deliverParcel,
   getDeliveryRoute,
   getFreeOrders,
   getOrderParcels,
@@ -10,6 +13,8 @@ import {
   pickupParcel,
   readyOrder,
   releaseOrder,
+  resolveIssue,
+  type CreateIssueInput,
   type FreeOrdersParams,
   type ReadyOrderInput,
 } from './deliveryApi';
@@ -42,6 +47,8 @@ function useInvalidateDeliveries() {
       void queryClient.invalidateQueries({ queryKey: ['order-parcels', userId ?? 'anonymous'] });
       void queryClient.invalidateQueries({ queryKey: ['order', userId ?? 'anonymous'] });
       void queryClient.invalidateQueries({ queryKey: ['requests', userId ?? 'anonymous'] });
+      void queryClient.invalidateQueries({ queryKey: ['request', userId ?? 'anonymous'] });
+      void queryClient.invalidateQueries({ queryKey: ['request-history', userId ?? 'anonymous'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard', userId ?? 'anonymous'] });
       void queryClient.invalidateQueries({ queryKey: ['notifications', userId ?? 'anonymous'] });
     },
@@ -141,6 +148,58 @@ export function usePickupParcel() {
   return useMutation({
     mutationFn: (params: { parcelId: string; version: number; orderId?: string }) =>
       pickupParcel(params.parcelId, { version: params.version }),
+    retry: false,
+    onSuccess: () => {
+      invalidate.all();
+    },
+  });
+}
+
+export function useDeliverParcel() {
+  const invalidate = useInvalidateDeliveries();
+  return useMutation({
+    mutationFn: (params: { parcelId: string; version: number; orderId?: string }) =>
+      deliverParcel(params.parcelId, { version: params.version }),
+    retry: false,
+    onSuccess: () => {
+      invalidate.all();
+    },
+  });
+}
+
+export function useAcceptParcel() {
+  const invalidate = useInvalidateDeliveries();
+  return useMutation({
+    mutationFn: (params: { parcelId: string; version: number; orderId?: string }) =>
+      acceptParcel(params.parcelId, { version: params.version }),
+    retry: false,
+    onSuccess: () => {
+      invalidate.all();
+    },
+  });
+}
+
+export function useCreateIssue() {
+  const invalidate = useInvalidateDeliveries();
+  return useMutation({
+    mutationFn: (params: { parcelId: string; orderId?: string } & CreateIssueInput) =>
+      createParcelIssue(params.parcelId, {
+        version: params.version,
+        kind: params.kind,
+        comment: params.comment,
+      }),
+    retry: false,
+    onSuccess: () => {
+      invalidate.all();
+    },
+  });
+}
+
+export function useResolveIssue() {
+  const invalidate = useInvalidateDeliveries();
+  return useMutation({
+    mutationFn: (params: { issueId: string; version: number; resolution: string }) =>
+      resolveIssue(params.issueId, { version: params.version, resolution: params.resolution }),
     retry: false,
     onSuccess: () => {
       invalidate.all();

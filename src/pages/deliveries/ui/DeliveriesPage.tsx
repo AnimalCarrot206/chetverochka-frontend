@@ -2,7 +2,11 @@ import { RefreshCw, Route } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { errorToMessage } from '@/features/auth/lib/formErrors';
-import { useOrderParcelsQuery, useReleaseOrder } from '@/features/deliveries/api/deliveryQueries';
+import {
+  useDeliverParcel,
+  useOrderParcelsQuery,
+  useReleaseOrder,
+} from '@/features/deliveries/api/deliveryQueries';
 import { ParcelCard } from '@/features/deliveries/ui/ParcelCard';
 import type { Order } from '@/features/orders/api/orderApi';
 import { useOrdersQuery } from '@/features/orders/api/orderQueries';
@@ -15,6 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 function DeliveryOrderCard({ order }: { order: Order }) {
   const parcelsQuery = useOrderParcelsQuery(order.id);
   const release = useReleaseOrder();
+  const deliver = useDeliverParcel();
   const [error, setError] = useState<string | null>(null);
   const parcels = parcelsQuery.data?.data ?? [];
   const canRelease =
@@ -88,7 +93,36 @@ function DeliveryOrderCard({ order }: { order: Order }) {
           {parcels.length > 0 ? (
             <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
               {parcels.map((parcel) => (
-                <ParcelCard key={parcel.id} parcel={parcel} />
+                <ParcelCard
+                  key={parcel.id}
+                  parcel={parcel}
+                  actions={
+                    parcel.status === 'PICKED_UP' ? (
+                      <Button
+                        type="button"
+                        size="lg"
+                        className="w-full sm:w-auto"
+                        disabled={deliver.isPending}
+                        onClick={() => {
+                          setError(null);
+                          deliver.mutate(
+                            { parcelId: parcel.id, version: parcel.version, orderId: order.id },
+                            {
+                              onError: (mutationError) => {
+                                setError(errorToMessage(mutationError));
+                                void parcelsQuery.refetch();
+                              },
+                            },
+                          );
+                        }}
+                      >
+                        {deliver.isPending && deliver.variables.parcelId === parcel.id
+                          ? 'Отмечаем…'
+                          : 'Доставлено'}
+                      </Button>
+                    ) : undefined
+                  }
+                />
               ))}
             </div>
           ) : null}

@@ -25,10 +25,36 @@ const deliveryMocks = vi.hoisted(() => ({
   getOrderParcels: vi.fn(),
   getParcel: vi.fn(),
   pickupParcel: vi.fn(),
+  deliverParcel: vi.fn(),
+  acceptParcel: vi.fn(),
+  createParcelIssue: vi.fn(),
+  resolveIssue: vi.fn(),
+}));
+
+const requestMocks = vi.hoisted(() => ({
+  getRequests: vi.fn(),
+  getFreeRequests: vi.fn(),
+  getRequest: vi.fn(),
+  createRequest: vi.fn(),
+  updateRequest: vi.fn(),
+  deleteRequest: vi.fn(),
+  addItem: vi.fn(),
+  updateItem: vi.fn(),
+  deleteItem: vi.fn(),
+  importItems: vi.fn(),
+  submitRequest: vi.fn(),
+  claimRequest: vi.fn(),
+  nextRoundRequest: vi.fn(),
+  cancelRequest: vi.fn(),
+  archiveRequest: vi.fn(),
+  getComments: vi.fn(),
+  createComment: vi.fn(),
+  getHistory: vi.fn(),
 }));
 
 vi.mock('@/features/orders/api/orderApi', () => orderMocks);
 vi.mock('@/features/deliveries/api/deliveryApi', () => deliveryMocks);
+vi.mock('@/features/requests/api/requestApi', () => requestMocks);
 
 const organizer: User = {
   id: 'org-1',
@@ -56,6 +82,30 @@ const supplier: User = {
   email: 'supplier@example.com',
   role: 'SUPPLIER',
 };
+
+const purchaser: User = {
+  ...organizer,
+  id: 'pur-1',
+  email: 'purchaser@example.com',
+  role: 'PURCHASER',
+};
+
+function makeParcel(overrides: Record<string, unknown> = {}) {
+  return {
+    id: '22222222-2222-2222-2222-222222222222',
+    orderId: '11111111-1111-1111-1111-111111111111',
+    number: 1,
+    status: 'DELIVERED',
+    version: 3,
+    pickedAt: '2026-12-23T09:00:00.000Z',
+    deliveredAt: '2026-12-23T10:00:00.000Z',
+    acceptedAt: null,
+    acceptedById: null,
+    lines: [{ orderLineId: 'line-1', name: 'Стаканы', unitCode: 'шт', quantity: '5.000' }],
+    issues: [],
+    ...overrides,
+  };
+}
 
 function makeOrder(overrides: Partial<OrderResponse['data']> = {}): OrderResponse {
   return {
@@ -122,9 +172,36 @@ beforeEach(() => {
   deliveryMocks.readyOrder.mockReset();
   deliveryMocks.getOrderParcels.mockReset();
   deliveryMocks.getOrderParcels.mockResolvedValue({ data: [] });
+  deliveryMocks.acceptParcel.mockReset();
+  deliveryMocks.createParcelIssue.mockReset();
+  deliveryMocks.resolveIssue.mockReset();
+  deliveryMocks.deliverParcel.mockReset();
   deliveryMocks.readyOrder.mockResolvedValue({
     data: { ...makeOrder().data, status: 'READY', version: 4, parcels: [] },
   });
+  requestMocks.getRequest.mockReset();
+  requestMocks.getRequest.mockResolvedValue({
+    data: {
+      id: 'req-1',
+      number: 'REQ-000001',
+      eventId: 'event-1',
+      title: 'Закупка',
+      deadline: '2026-12-25T12:00:00.000Z',
+      budgetLimit: '10000.00',
+      note: null,
+      purchaserId: 'pur-1',
+      status: 'PARTIAL',
+      round: 1,
+      revisionNo: 1,
+      committed: '1000.00',
+      version: 5,
+      createdAt: '2026-12-20T12:00:00.000Z',
+      updatedAt: '2026-12-22T12:00:00.000Z',
+      items: [],
+    },
+  });
+  requestMocks.archiveRequest.mockReset();
+  requestMocks.archiveRequest.mockResolvedValue({ data: { status: 'ARCHIVED', version: 6 } });
 });
 
 afterEach(() => {
@@ -193,6 +270,134 @@ describe('OrderDetailsPage', () => {
       expect(deliveryMocks.packOrder).toHaveBeenCalledWith('11111111-1111-1111-1111-111111111111', {
         version: 2,
       });
+    });
+  });
+
+  it('T19: organizer accepts a delivered parcel and registers a damaged issue', async () => {
+    const user = userEvent.setup();
+    const parcel = makeParcel();
+    orderMocks.getOrder.mockResolvedValue(
+      makeOrder({
+        status: 'DELIVERED',
+        version: 5,
+        paidAt: '2026-12-23T12:00:00.000Z',
+      }),
+    );
+    deliveryMocks.getOrderParcels.mockResolvedValue({ data: [parcel] });
+    deliveryMocks.acceptParcel.mockResolvedValue({
+      data: { ...parcel, status: 'ACCEPTED', version: 4 },
+    });
+    deliveryMocks.createParcelIssue.mockResolvedValue({
+      data: {
+        ...parcel,
+        status: 'ISSUE',
+        version: 4,
+        issues: [
+          {
+            id: 'issue-1',
+            parcelId: parcel.id,
+            actorId: organizer.id,
+            kind: 'DAMAGED',
+            comment: 'Повреждена упаковка',
+            resolution: null,
+            createdAt: '2026-12-23T11:00:00.000Z',
+            resolvedAt: null,
+          },
+        ],
+      },
+    });
+    renderPage(organizer);
+    await user.click(await screen.findByRole('button', { name: 'Принять посылку' }));
+    await waitFor(() => {
+      expect(deliveryMocks.acceptParcel).toHaveBeenCalledWith(parcel.id, { version: 3 });
+    });
+    await user.click(screen.getByRole('button', { name: 'Зафиксировать проблему' }));
+    await user.selectOptions(screen.getByLabelText('Тип проблемы'), 'DAMAGED');
+    await user.type(screen.getByLabelText('Комментарий'), 'Повреждена упаковка');
+    await user.click(screen.getByRole('button', { name: 'Зарегистрировать проблему' }));
+    await waitFor(() => {
+      expect(deliveryMocks.createParcelIssue).toHaveBeenCalledWith(parcel.id, {
+        version: 3,
+        kind: 'DAMAGED',
+        comment: 'Повреждена упаковка',
+      });
+    });
+  });
+
+  it('T19: purchaser sees an open issue and submits its resolution', async () => {
+    const user = userEvent.setup();
+    const parcel = makeParcel({
+      status: 'ISSUE',
+      version: 4,
+      issues: [
+        {
+          id: 'issue-1',
+          parcelId: '22222222-2222-2222-2222-222222222222',
+          actorId: organizer.id,
+          kind: 'DAMAGED',
+          comment: 'Повреждена упаковка',
+          resolution: null,
+          createdAt: '2026-12-23T11:00:00.000Z',
+          resolvedAt: null,
+        },
+      ],
+    });
+    orderMocks.getOrder.mockResolvedValue(
+      makeOrder({
+        status: 'DELIVERED',
+        version: 5,
+        paidAt: '2026-12-23T12:00:00.000Z',
+      }),
+    );
+    deliveryMocks.getOrderParcels.mockResolvedValue({ data: [parcel] });
+    deliveryMocks.resolveIssue.mockResolvedValue({
+      data: { ...parcel, status: 'DELIVERED', version: 5 },
+    });
+    renderPage(purchaser);
+    expect(await screen.findByText('Повреждена упаковка')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Описание урегулирования'), 'Поставщик заменил позицию');
+    await user.click(screen.getByRole('button', { name: 'Урегулировать' }));
+    await waitFor(() => {
+      expect(deliveryMocks.resolveIssue).toHaveBeenCalledWith('issue-1', {
+        version: 4,
+        resolution: 'Поставщик заменил позицию',
+      });
+    });
+  });
+
+  it('T21: organizer archives the completed request from the order card', async () => {
+    const user = userEvent.setup();
+    requestMocks.getRequest.mockResolvedValue({
+      data: {
+        id: 'req-1',
+        number: 'REQ-000001',
+        eventId: 'event-1',
+        title: 'Закупка',
+        deadline: '2026-12-25T12:00:00.000Z',
+        budgetLimit: '10000.00',
+        note: null,
+        purchaserId: 'pur-1',
+        status: 'COMPLETED',
+        round: 1,
+        revisionNo: 1,
+        committed: '1000.00',
+        version: 7,
+        createdAt: '2026-12-20T12:00:00.000Z',
+        updatedAt: '2026-12-22T12:00:00.000Z',
+        items: [],
+      },
+    });
+    orderMocks.getOrder.mockResolvedValue(
+      makeOrder({
+        status: 'ACCEPTED',
+        version: 7,
+        paidAt: '2026-12-23T12:00:00.000Z',
+      }),
+    );
+    renderPage(organizer);
+    await user.click(await screen.findByRole('button', { name: 'Архивировать заявку' }));
+    await waitFor(() => {
+      expect(requestMocks.archiveRequest).toHaveBeenCalledWith('req-1', 7);
     });
   });
 

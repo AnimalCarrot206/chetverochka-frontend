@@ -17,6 +17,10 @@ const deliveryMocks = vi.hoisted(() => ({
   getOrderParcels: vi.fn(),
   getParcel: vi.fn(),
   pickupParcel: vi.fn(),
+  deliverParcel: vi.fn(),
+  acceptParcel: vi.fn(),
+  createParcelIssue: vi.fn(),
+  resolveIssue: vi.fn(),
 }));
 
 vi.mock('@/features/deliveries/api/deliveryApi', () => deliveryMocks);
@@ -80,6 +84,10 @@ beforeEach(() => {
   deliveryMocks.getDeliveryRoute.mockReset();
   deliveryMocks.getOrderParcels.mockReset();
   deliveryMocks.pickupParcel.mockReset();
+  deliveryMocks.deliverParcel.mockReset();
+  deliveryMocks.deliverParcel.mockResolvedValue({
+    data: { ...parcel, status: 'DELIVERED', version: 4 },
+  });
   deliveryMocks.getDeliveryRoute.mockResolvedValue({
     data: {
       stops: [
@@ -124,6 +132,18 @@ describe('DeliveryRoutePage', () => {
     await user.click(await screen.findByRole('button', { name: 'Отметить забор' }));
     await waitFor(() => {
       expect(deliveryMocks.pickupParcel).toHaveBeenCalledWith(parcel.id, { version: 2 });
+    });
+  });
+
+  it('marks a picked-up parcel as delivered from the route', async () => {
+    const user = userEvent.setup();
+    deliveryMocks.getOrderParcels.mockResolvedValue({
+      data: [{ ...parcel, status: 'PICKED_UP', version: 3 }],
+    });
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Доставлено' }));
+    await waitFor(() => {
+      expect(deliveryMocks.deliverParcel).toHaveBeenCalledWith(parcel.id, { version: 3 });
     });
   });
 });
