@@ -10,6 +10,7 @@ import {
   useProductsQuery,
   useUnitsQuery,
 } from '@/features/catalog/api/catalogQueries';
+import { RequestInvitationsPanel } from '@/features/offers/ui/RequestInvitationsPanel';
 import {
   useAddItem,
   useCreateComment,
@@ -862,6 +863,16 @@ export function RequestDetailsPage() {
           ) : null}
         </CardContent>
       </Card>
+
+      {auth.user.role === 'PURCHASER' ? (
+        <RequestInvitationsPanel
+          requestId={request.id}
+          requestStatus={request.status}
+          requestVersion={request.version}
+          requestRound={request.round}
+          requestDeadline={request.deadline}
+        />
+      ) : null}
 
       <Card className="min-w-0">
         <CardHeader className="flex-row items-center justify-between gap-2">

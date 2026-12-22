@@ -10,6 +10,8 @@ import { NotFoundPage } from '@/pages/errors/ui/NotFoundPage';
 import { EventDetailsPage } from '@/pages/event-details/ui/EventDetailsPage';
 import { EventsPage } from '@/pages/events/ui/EventsPage';
 import { ForgotPasswordPage } from '@/pages/forgot-password/ui/ForgotPasswordPage';
+import { InvitationDetailsPage } from '@/pages/invitation-details/ui/InvitationDetailsPage';
+import { InvitationsPage } from '@/pages/invitations/ui/InvitationsPage';
 import { LoginPage } from '@/pages/login/ui/LoginPage';
 import { NotificationsPage } from '@/pages/notifications/ui/NotificationsPage';
 import { ProductsPage } from '@/pages/products/ui/ProductsPage';
@@ -47,6 +49,10 @@ export function AppRouter() {
             <Route path="/requests" element={<RequestsPage />} />
             <Route path="/requests/free" element={<FreeRequestsPage />} />
             <Route path="/requests/:id" element={<RequestDetailsPage />} />
+          </Route>
+          <Route element={<RequireRole allow={['SUPPLIER']} />}>
+            <Route path="/invitations" element={<InvitationsPage />} />
+            <Route path="/invitations/:id" element={<InvitationDetailsPage />} />
           </Route>
           <Route element={<RequireRole allow={['PURCHASER', 'SUPPLIER']} />}>
             <Route path="/suppliers" element={<SuppliersPage />} />

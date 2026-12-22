@@ -4,6 +4,7 @@ import {
   ClipboardList,
   Inbox,
   LayoutDashboard,
+  Mail,
   Package,
   Tags,
   Truck,
@@ -32,6 +33,7 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     end: true,
   },
   { to: '/requests/free', label: 'Свободные заявки', icon: Inbox, roles: ['PURCHASER'], end: true },
+  { to: '/invitations', label: 'Приглашения', icon: Mail, roles: ['SUPPLIER'] },
   {
     to: '/products',
     label: 'Каталог',

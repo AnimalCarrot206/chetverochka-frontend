@@ -61,6 +61,25 @@ const catalogMocks = vi.hoisted(() => ({
 
 vi.mock('@/features/catalog/api/catalogApi', () => catalogMocks);
 
+const offerMocks = vi.hoisted(() => ({
+  createInvitations: vi.fn(),
+  getRequestInvitations: vi.fn(),
+  getInvitations: vi.fn(),
+  getInvitation: vi.fn(),
+  respondInvitation: vi.fn(),
+  declineInvitation: vi.fn(),
+}));
+
+vi.mock('@/features/offers/api/offerApi', () => offerMocks);
+
+const supplierMocks = vi.hoisted(() => ({
+  getSuppliers: vi.fn(),
+  getSupplierMe: vi.fn(),
+  updateSupplierMe: vi.fn(),
+}));
+
+vi.mock('@/features/suppliers/api/supplierApi', () => supplierMocks);
+
 const organizer: User = {
   id: 'org-1',
   email: 'organizer@example.com',
@@ -140,6 +159,14 @@ function setupSuccessMocks(): void {
     data: [
       { id: 'unit-1', code: 'шт', name: 'Штука', fractional: false, active: true, version: 1 },
     ],
+    meta: { page: 1, pageSize: 100, total: 1, totalPages: 1 },
+  });
+  offerMocks.getRequestInvitations.mockResolvedValue({
+    data: [],
+    meta: { page: 1, pageSize: 100, total: 0, totalPages: 0 },
+  });
+  supplierMocks.getSuppliers.mockResolvedValue({
+    data: [{ id: 'sup-1', name: 'Поставщик А' }],
     meta: { page: 1, pageSize: 100, total: 1, totalPages: 1 },
   });
 }
@@ -361,6 +388,40 @@ describe('RequestDetailsPage', () => {
     await user.click(screen.getByRole('button', { name: 'История' }));
     expect(await screen.findByText('Заявка опубликована')).toBeInTheDocument();
     expect(screen.getByText('Черновик → Новая')).toBeInTheDocument();
+  });
+
+  it('lets a purchaser send invitations to active suppliers from the request card', async () => {
+    const user = userEvent.setup();
+    requestMocks.getRequest.mockResolvedValue({
+      data: {
+        ...baseCard,
+        status: 'COLLECTING',
+        purchaserId: 'pur-1',
+        version: 5,
+        deadline: '2027-01-21T10:00:00.000Z',
+      },
+    });
+    offerMocks.createInvitations.mockResolvedValue({
+      data: { requestVersion: 6, invitations: [] },
+    });
+    renderPage(purchaser);
+
+    expect(await screen.findByText('Приглашения поставщиков')).toBeInTheDocument();
+    expect(await screen.findByText('Поставщик А')).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: 'Отправить приглашения' }));
+
+    await waitFor(() => {
+      expect(offerMocks.createInvitations).toHaveBeenCalledTimes(1);
+    });
+    const [requestId, payload] = offerMocks.createInvitations.mock.calls[0] as [
+      string,
+      { version: number; supplierIds: string[]; expiresAt: string },
+    ];
+    expect(requestId).toBe('req-1');
+    expect(payload.version).toBe(5);
+    expect(payload.supplierIds).toEqual(['sup-1']);
+    expect(Number.isNaN(new Date(payload.expiresAt).getTime())).toBe(false);
   });
 
   it('lets a purchaser edit items during rework', async () => {
