@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { User } from '@/entities/user/model/types';
 import { AuthContext, type AuthContextValue } from '@/features/auth/model/auth-context';
 import type { RequestCard } from '@/features/requests/api/requestApi';
+import { ApiError } from '@/shared/api/client';
 import { RequestReviewPage } from './RequestReviewPage';
 
 const offerMocks = vi.hoisted(() => ({
@@ -29,6 +30,28 @@ const requestMocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/features/requests/api/requestApi', () => requestMocks);
+
+const eventMocks = vi.hoisted(() => ({
+  getEvents: vi.fn(),
+  getEvent: vi.fn(),
+  createEvent: vi.fn(),
+  updateEvent: vi.fn(),
+  deleteEvent: vi.fn(),
+  activateEvent: vi.fn(),
+  completeEvent: vi.fn(),
+  cancelEvent: vi.fn(),
+  archiveEvent: vi.fn(),
+}));
+
+vi.mock('@/features/events/api/eventApi', () => eventMocks);
+
+const approvalMocks = vi.hoisted(() => ({
+  approveRequest: vi.fn(),
+  rejectRequest: vi.fn(),
+  reopenRequest: vi.fn(),
+}));
+
+vi.mock('@/features/approvals/api/approvalApi', () => approvalMocks);
 
 const organizer: User = {
   id: 'org-1',
@@ -60,6 +83,25 @@ const requestCard: RequestCard = {
   createdAt: '2026-12-22T10:00:00.000Z',
   updatedAt: '2026-12-22T10:00:00.000Z',
   items: [],
+};
+
+const event = {
+  id: 'evt-1',
+  organizerId: 'org-1',
+  name: 'Конференция',
+  type: 'Конференция',
+  description: null,
+  location: 'Москва, зал А',
+  startAt: '2027-01-15T09:00:00.000Z',
+  endAt: '2027-01-16T18:00:00.000Z',
+  budget: '1000.00',
+  committed: '0.00',
+  remaining: '1000.00',
+  paid: '0.00',
+  status: 'ACTIVE',
+  version: 3,
+  createdAt: '2026-12-01T10:00:00.000Z',
+  updatedAt: '2026-12-01T10:00:00.000Z',
 };
 
 const snapshot = {
@@ -144,6 +186,10 @@ beforeEach(() => {
   requestMocks.getRequest.mockReset();
   offerMocks.getRevisions.mockReset();
   offerMocks.getRevision.mockReset();
+  eventMocks.getEvent.mockReset();
+  approvalMocks.approveRequest.mockReset();
+  approvalMocks.rejectRequest.mockReset();
+  approvalMocks.reopenRequest.mockReset();
   requestMocks.getRequest.mockResolvedValue({ data: requestCard });
   offerMocks.getRevisions.mockResolvedValue({
     data: [revisionTwo, revisionOne],
@@ -152,6 +198,7 @@ beforeEach(() => {
   offerMocks.getRevision.mockImplementation((_rid: string, revisionId: string) =>
     Promise.resolve({ data: revisionId === 'rev-2' ? revisionTwo : revisionOne }),
   );
+  eventMocks.getEvent.mockResolvedValue({ data: event });
 });
 
 afterEach(() => {
@@ -179,5 +226,85 @@ describe('RequestReviewPage', () => {
       expect(screen.getAllByText('476,50 ₽').length).toBeGreaterThan(0);
     });
     expect(screen.getByRole('heading', { name: 'Смета №1' })).toBeInTheDocument();
+  });
+
+  it('requires a reject reason and sends reject request with the current revision', async () => {
+    const user = userEvent.setup();
+    approvalMocks.rejectRequest.mockResolvedValue({
+      data: { ...requestCard, status: 'REWORK', version: 10 },
+    });
+    renderPage();
+
+    expect(await screen.findByText('Решение по смете')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Отклонить' }));
+    await user.click(screen.getByRole('button', { name: 'Подтвердить отклонение' }));
+
+    expect(screen.getByText('Укажите причину отклонения')).toBeInTheDocument();
+    expect(approvalMocks.rejectRequest).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText('Причина отклонения'), 'Завышена цена на посуду');
+    await user.click(screen.getByRole('button', { name: 'Подтвердить отклонение' }));
+
+    await waitFor(() => {
+      expect(approvalMocks.rejectRequest).toHaveBeenCalledWith('req-1', {
+        version: 9,
+        revisionNo: 1,
+        reason: 'Завышена цена на посуду',
+      });
+    });
+    expect(
+      await screen.findByText('Смета отклонена и возвращена на доработку.'),
+    ).toBeInTheDocument();
+  });
+
+  it('opens budget confirmation modal and retries approve with confirmIncrease', async () => {
+    const user = userEvent.setup();
+    approvalMocks.approveRequest
+      .mockRejectedValueOnce(
+        new ApiError(409, 'BUDGET_EXCEEDED', 'Превышение бюджета', {
+          currentEventBudget: '1000.00',
+          requiredEventBudget: '1200.00',
+          currentBudgetLimit: '900.00',
+          requiredRequestLimit: '1100.00',
+          requestExceeded: true,
+          eventExceeded: true,
+          revisionNo: 1,
+          revisionTotal: '1100.00',
+        }),
+      )
+      .mockResolvedValueOnce({ data: { ...requestCard, status: 'APPROVED', version: 10 } });
+    renderPage();
+
+    expect(await screen.findByText('Решение по смете')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Утвердить' }));
+
+    await waitFor(() => {
+      expect(approvalMocks.approveRequest).toHaveBeenCalledWith('req-1', {
+        version: 9,
+        revisionNo: 1,
+        eventVersion: 3,
+      });
+    });
+
+    const dialog = await screen.findByRole('dialog', { name: 'Превышение бюджета' });
+    expect(within(dialog).getByText(/Было: 1\s*000,00\s*₽/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Станет: 1\s*200,00\s*₽/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Было: 900,00\s*₽/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Станет: 1\s*100,00\s*₽/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Подтвердить увеличение' }));
+
+    await waitFor(() => {
+      expect(approvalMocks.approveRequest).toHaveBeenLastCalledWith('req-1', {
+        version: 9,
+        revisionNo: 1,
+        eventVersion: 3,
+        confirmIncrease: true,
+        newEventBudget: '1200.00',
+        newBudgetLimit: '1100.00',
+      });
+    });
+    expect(await screen.findByText('Смета утверждена.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Mail,
   Package,
+  ShoppingCart,
   Tags,
   Truck,
   UserRound,
@@ -33,6 +34,12 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     end: true,
   },
   { to: '/requests/free', label: 'Свободные заявки', icon: Inbox, roles: ['PURCHASER'], end: true },
+  {
+    to: '/orders',
+    label: 'Заказы',
+    icon: ShoppingCart,
+    roles: ['ORGANIZER', 'PURCHASER', 'SUPPLIER'],
+  },
   { to: '/invitations', label: 'Приглашения', icon: Mail, roles: ['SUPPLIER'] },
   {
     to: '/products',

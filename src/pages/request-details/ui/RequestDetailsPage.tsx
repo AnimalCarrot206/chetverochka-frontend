@@ -1,6 +1,7 @@
-import { ArrowLeft, Plus, RefreshCw, Upload } from 'lucide-react';
+import { ArrowLeft, PackageCheck, Plus, RefreshCw, RotateCcw, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useReopenRequest } from '@/features/approvals/api/approvalQueries';
 import { errorToMessage, getServerFieldErrors } from '@/features/auth/lib/formErrors';
 import { useAuth } from '@/features/auth/model/auth-context';
 import { AuthAlert } from '@/features/auth/ui/AuthAlert';
@@ -12,6 +13,7 @@ import {
 } from '@/features/catalog/api/catalogQueries';
 import { RequestInvitationsPanel } from '@/features/offers/ui/RequestInvitationsPanel';
 import { RevisionsPanel } from '@/features/offers/ui/RevisionsPanel';
+import { useCreateOrders } from '@/features/orders/api/orderQueries';
 import {
   useAddItem,
   useCreateComment,
@@ -48,6 +50,10 @@ const HISTORY_ACTION_LABELS: Record<string, string> = {
   archive: 'Заявка архивирована',
   'comment.added': 'Добавлен комментарий',
   'review.submitted': 'Смета отправлена на согласование',
+  'approval.approved': 'Смета утверждена',
+  'approval.rejected': 'Смета отклонена',
+  'approval.reopened': 'Смета возвращена на доработку',
+  'orders.created': 'Заказы оформлены',
 };
 
 interface CsvRowError {
@@ -125,10 +131,12 @@ function describeHistoryChanges(entry: HistoryEntry): string {
 
 export function RequestDetailsPage() {
   const auth = useAuth();
+  const navigate = useNavigate();
   const params = useParams<{ id: string }>();
   const requestId = params.id ?? '';
 
   const query = useRequestQuery(requestId);
+  const eventId = query.data?.data.eventId;
   const commentsQuery = useRequestCommentsQuery(requestId, 1);
   const historyQuery = useRequestHistoryQuery(requestId, 1);
   const productsQuery = useProductsQuery({ page: 1, pageSize: 100 });
@@ -140,6 +148,8 @@ export function RequestDetailsPage() {
   const importMutation = useImportItems(requestId);
   const commandMutation = useRequestCommand(requestId);
   const commentMutation = useCreateComment(requestId);
+  const reopenMutation = useReopenRequest(requestId, eventId);
+  const createOrdersMutation = useCreateOrders(requestId, eventId);
 
   const [activeTab, setActiveTab] = useState<'comments' | 'history'>('comments');
   const [addMode, setAddMode] = useState<'catalog' | 'manual'>('catalog');
@@ -164,6 +174,11 @@ export function RequestDetailsPage() {
   const [showCancel, setShowCancel] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelError, setCancelError] = useState<string | null>(null);
+
+  const [showReopen, setShowReopen] = useState(false);
+  const [reopenReason, setReopenReason] = useState('');
+  const [reopenError, setReopenError] = useState<string | null>(null);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
 
   const [commentText, setCommentText] = useState('');
   const [commentError, setCommentError] = useState<string | null>(null);
@@ -238,6 +253,8 @@ export function RequestDetailsPage() {
   const canSubmit = isOrganizer && request.status === 'DRAFT';
   const canCancel = isOrganizer && CANCEL_ALLOWED.has(request.status);
   const canArchive = isOrganizer && ARCHIVE_ALLOWED.has(request.status);
+  const canReopen = isOrganizer && request.status === 'APPROVED';
+  const canCreateOrders = auth.user.role === 'PURCHASER' && request.status === 'APPROVED';
 
   const products = productsQuery.data?.data ?? [];
   const categories = categoriesQuery.data?.data ?? [];
@@ -504,7 +521,102 @@ export function RequestDetailsPage() {
                 Архивировать
               </Button>
             ) : null}
+            {canReopen ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={reopenMutation.isPending}
+                onClick={() => {
+                  setShowReopen((value) => !value);
+                  setReopenError(null);
+                }}
+              >
+                <RotateCcw className="size-4" aria-hidden="true" />
+                {showReopen ? 'Скрыть возврат' : 'Вернуть на доработку (Reopen)'}
+              </Button>
+            ) : null}
+            {canCreateOrders ? (
+              <Button
+                type="button"
+                disabled={createOrdersMutation.isPending}
+                onClick={() => {
+                  setOrdersError(null);
+                  setActionError(null);
+                  createOrdersMutation.mutate(
+                    { version: request.version, revisionNo: request.revisionNo },
+                    {
+                      onSuccess: () => {
+                        void navigate(`/orders?requestId=${request.id}`);
+                      },
+                      onError: (error: unknown) => {
+                        setOrdersError(errorToMessage(error));
+                        if (error instanceof ApiError && error.status === 409) {
+                          void query.refetch();
+                        }
+                      },
+                    },
+                  );
+                }}
+              >
+                <PackageCheck className="size-4" aria-hidden="true" />
+                {createOrdersMutation.isPending ? 'Оформляем…' : 'Оформить заказы'}
+              </Button>
+            ) : null}
           </div>
+          {ordersError !== null ? <AuthAlert variant="error">{ordersError}</AuthAlert> : null}
+          {showReopen && canReopen ? (
+            <form
+              className="flex flex-col gap-3 rounded-lg border border-border p-3"
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                setReopenError(null);
+                if (reopenReason.trim() === '') {
+                  setReopenError('Укажите причину возврата');
+                  return;
+                }
+                reopenMutation.mutate(
+                  { version: request.version, reason: reopenReason.trim() },
+                  {
+                    onSuccess: () => {
+                      setShowReopen(false);
+                      setReopenReason('');
+                      setActionError(null);
+                    },
+                    onError: (error: unknown) => {
+                      setReopenError(errorToMessage(error));
+                      if (error instanceof ApiError && error.status === 409) {
+                        void query.refetch();
+                      }
+                    },
+                  },
+                );
+              }}
+            >
+              <FormField
+                id="reopen-reason"
+                label="Причина возврата"
+                error={reopenError ?? undefined}
+              >
+                <textarea
+                  id="reopen-reason"
+                  rows={2}
+                  maxLength={1000}
+                  className={controlClassName}
+                  value={reopenReason}
+                  onChange={(event) => {
+                    setReopenReason(event.target.value);
+                    setReopenError(null);
+                  }}
+                />
+              </FormField>
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" disabled={reopenMutation.isPending}>
+                  {reopenMutation.isPending ? 'Возвращаем…' : 'Подтвердить возврат'}
+                </Button>
+              </div>
+            </form>
+          ) : null}
           {showCancel && canCancel ? (
             <form
               className="flex flex-col gap-3 rounded-lg border border-border p-3"

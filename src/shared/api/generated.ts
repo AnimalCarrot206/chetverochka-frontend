@@ -1023,6 +1023,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/requests/{rid}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Утвердить версию сметы и зарезервировать бюджет */
+        post: operations["requestsApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requests/{rid}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Отклонить смету с причиной */
+        post: operations["requestsReject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requests/{rid}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Вернуть утверждённую смету на доработку и снять резерв */
+        post: operations["requestsReopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requests/{rid}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Создать заказы по утверждённой смете (по одному на поставщика) */
+        post: operations["requestsOrdersCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Список доступных заказов */
+        get: operations["ordersList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health/live": {
         parameters: {
             query?: never;
@@ -2326,6 +2411,122 @@ export interface components {
         };
         RevisionResponseDto: {
             data: components["schemas"]["RevisionDto"];
+        };
+        ApproveRequestDto: {
+            /**
+             * @description Актуальная версия заявки
+             * @example 7
+             */
+            version: number;
+            /**
+             * @description Номер утверждаемой версии сметы
+             * @example 1
+             */
+            revisionNo: number;
+            /**
+             * @description Актуальная версия мероприятия
+             * @example 2
+             */
+            eventVersion: number;
+            /**
+             * @description Подтверждение увеличения бюджета мероприятия и/или лимита заявки
+             * @example true
+             */
+            confirmIncrease?: boolean;
+            /**
+             * @description Новый бюджет мероприятия при подтверждённом увеличении
+             * @example 1500.00
+             */
+            newEventBudget?: string;
+            /**
+             * @description Новый лимит заявки при подтверждённом увеличении
+             * @example 1200.00
+             */
+            newBudgetLimit?: string;
+        };
+        RejectRequestDto: {
+            /** @example 7 */
+            version: number;
+            /** @example 1 */
+            revisionNo: number;
+            /** @example Завышена цена на посуду */
+            reason: string;
+        };
+        ReopenRequestDto: {
+            /** @example 8 */
+            version: number;
+            /** @example Появились более выгодные предложения */
+            reason: string;
+        };
+        CreateOrdersDto: {
+            /**
+             * @description Актуальная версия заявки
+             * @example 8
+             */
+            version: number;
+            /**
+             * @description Номер утверждённой версии сметы
+             * @example 1
+             */
+            revisionNo: number;
+        };
+        OrderLineDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Стаканы */
+            name: string;
+            /** @example шт */
+            unitCode: string;
+            /** @example 3.000 */
+            quantity: string;
+            /** @example 125.50 */
+            price: string;
+            /** @example 376.50 */
+            subtotal: string;
+        };
+        OrderDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            revisionId: string;
+            /** Format: uuid */
+            requestId: string;
+            /** Format: uuid */
+            supplierId: string;
+            /** Format: uuid */
+            courierId: string | null;
+            /** @example Москва, склад 1 */
+            pickup: string;
+            /** @example Москва, зал А */
+            destination: string;
+            /** @example 100.00 */
+            delivery: string;
+            /** @example 636.50 */
+            total: string;
+            /**
+             * @example AWAITING_PAYMENT
+             * @enum {string}
+             */
+            status: "AWAITING_PAYMENT" | "PAID" | "PACKING" | "READY" | "IN_DELIVERY" | "DELIVERED" | "ACCEPTED";
+            /** @example 1 */
+            version: number;
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            lines: components["schemas"]["OrderLineDto"][];
+        };
+        CreateOrdersResultDto: {
+            orders: components["schemas"]["OrderDto"][];
+            /** @example 9 */
+            requestVersion: number;
+        };
+        CreateOrdersResponseDto: {
+            data: components["schemas"]["CreateOrdersResultDto"];
+        };
+        OrderListResponseDto: {
+            data: components["schemas"]["OrderDto"][];
+            meta: components["schemas"]["ListMetaDto"];
         };
         HealthStatusDto: {
             /**
@@ -6793,6 +6994,362 @@ export interface operations {
                 };
             };
             /** @description Заявка или версия не найдена */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    requestsApprove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Заявка APPROVED */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для ORGANIZER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заявка не найдена */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description BUDGET_EXCEEDED, VERSION_CONFLICT или INVALID_STATE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    requestsReject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Заявка REWORK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestResponseDto"];
+                };
+            };
+            /** @description Не указана причина */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для ORGANIZER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заявка не найдена */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description VERSION_CONFLICT или INVALID_STATE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    requestsReopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReopenRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Заявка REWORK, резерв снят */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestResponseDto"];
+                };
+            };
+            /** @description Не указана причина */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для ORGANIZER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заявка не найдена */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description VERSION_CONFLICT, INVALID_STATE или уже есть заказы */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    requestsOrdersCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOrdersDto"];
+            };
+        };
+        responses: {
+            /** @description Заказы уже созданы ранее — возвращаются без дублей */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateOrdersResponseDto"];
+                };
+            };
+            /** @description Заказы созданы */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateOrdersResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для PURCHASER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заявка не найдена */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description VERSION_CONFLICT или INVALID_STATE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ordersList: {
+        parameters: {
+            query?: {
+                requestId?: string;
+                status?: "AWAITING_PAYMENT" | "PAID" | "PACKING" | "READY" | "IN_DELIVERY" | "DELIVERED" | "ACCEPTED";
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Список заказов */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderListResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ только для ORGANIZER, PURCHASER и SUPPLIER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Профиль поставщика не найден */
             404: {
                 headers: {
                     [name: string]: unknown;

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { User } from '@/entities/user/model/types';
 import { AuthContext, type AuthContextValue } from '@/features/auth/model/auth-context';
@@ -84,6 +84,26 @@ const supplierMocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/features/suppliers/api/supplierApi', () => supplierMocks);
+
+const approvalMocks = vi.hoisted(() => ({
+  approveRequest: vi.fn(),
+  rejectRequest: vi.fn(),
+  reopenRequest: vi.fn(),
+}));
+
+vi.mock('@/features/approvals/api/approvalApi', () => approvalMocks);
+
+const orderMocks = vi.hoisted(() => ({
+  createOrders: vi.fn(),
+  getOrders: vi.fn(),
+}));
+
+vi.mock('@/features/orders/api/orderApi', () => orderMocks);
+
+function OrdersStub() {
+  const location = useLocation();
+  return <div>Список заказов {location.search}</div>;
+}
 
 const organizer: User = {
   id: 'org-1',
@@ -200,6 +220,7 @@ function renderPage(user: User = organizer) {
         <AuthContext.Provider value={auth}>
           <Routes>
             <Route path="/requests/:id" element={<RequestDetailsPage />} />
+            <Route path="/orders" element={<OrdersStub />} />
           </Routes>
         </AuthContext.Provider>
       </MemoryRouter>
@@ -215,6 +236,8 @@ beforeEach(() => {
   requestMocks.cancelRequest.mockReset();
   requestMocks.createComment.mockReset();
   requestMocks.getRequest.mockClear();
+  approvalMocks.reopenRequest.mockReset();
+  orderMocks.createOrders.mockReset();
 });
 
 afterEach(() => {
@@ -449,5 +472,79 @@ describe('RequestDetailsPage', () => {
     expect(screen.getByRole('button', { name: 'Удалить' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Опубликовать' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Отменить заявку' })).not.toBeInTheDocument();
+  });
+
+  it('lets an organizer reopen an approved request with a required reason', async () => {
+    const user = userEvent.setup();
+    requestMocks.getRequest.mockResolvedValue({
+      data: {
+        ...baseCard,
+        status: 'APPROVED',
+        purchaserId: 'pur-1',
+        committed: '476.50',
+        revisionNo: 1,
+        version: 9,
+      },
+    });
+    approvalMocks.reopenRequest.mockResolvedValue({
+      data: { ...baseCard, status: 'REWORK', committed: '0.00', version: 10 },
+    });
+    renderPage(organizer);
+
+    expect(await screen.findByText('REQ-000001 · Закупка посуды')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Оформить заказы' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Вернуть на доработку (Reopen)' }));
+    await user.click(screen.getByRole('button', { name: 'Подтвердить возврат' }));
+
+    expect(screen.getByText('Укажите причину возврата')).toBeInTheDocument();
+    expect(approvalMocks.reopenRequest).not.toHaveBeenCalled();
+
+    await user.type(
+      screen.getByLabelText('Причина возврата'),
+      'Появились более выгодные предложения',
+    );
+    await user.click(screen.getByRole('button', { name: 'Подтвердить возврат' }));
+
+    await waitFor(() => {
+      expect(approvalMocks.reopenRequest).toHaveBeenCalledWith('req-1', {
+        version: 9,
+        reason: 'Появились более выгодные предложения',
+      });
+    });
+  });
+
+  it('lets an assigned purchaser create orders and navigates to the orders list', async () => {
+    const user = userEvent.setup();
+    requestMocks.getRequest.mockResolvedValue({
+      data: {
+        ...baseCard,
+        status: 'APPROVED',
+        purchaserId: 'pur-1',
+        committed: '476.50',
+        revisionNo: 1,
+        version: 9,
+      },
+    });
+    orderMocks.createOrders.mockResolvedValue({
+      data: {
+        orders: [],
+        requestVersion: 10,
+      },
+    });
+    renderPage(purchaser);
+
+    expect(await screen.findByText('REQ-000001 · Закупка посуды')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Вернуть на доработку (Reopen)' }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Оформить заказы' }));
+
+    await waitFor(() => {
+      expect(orderMocks.createOrders).toHaveBeenCalledWith('req-1', {
+        version: 9,
+        revisionNo: 1,
+      });
+    });
+    expect(await screen.findByText('Список заказов ?requestId=req-1')).toBeInTheDocument();
   });
 });
