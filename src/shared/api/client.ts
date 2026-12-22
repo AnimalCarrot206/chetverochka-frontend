@@ -267,6 +267,65 @@ export async function apiRequest<T>(path: ApiPath, options: ApiRequestOptions = 
   return parseResponse<T>(response);
 }
 
+export type ApiDownloadOptions = ApiRequestOptions;
+
+export interface ApiDownloadResult {
+  blob: Blob;
+  filename: string | null;
+  contentType: string;
+}
+
+function filenameFromDisposition(header: string | null): string | null {
+  if (header === null) {
+    return null;
+  }
+  const utf8Match = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (utf8Match?.[1] !== undefined) {
+    try {
+      return decodeURIComponent(utf8Match[1]);
+    } catch {
+      return utf8Match[1];
+    }
+  }
+  const plainMatch = /filename="?([^";]+)"?/i.exec(header);
+  return plainMatch?.[1] ?? null;
+}
+
+export async function apiDownload(
+  path: ApiPath,
+  options: ApiDownloadOptions = {},
+): Promise<ApiDownloadResult> {
+  const method = (options.method ?? 'GET').toUpperCase();
+  const canRefresh = !NO_REFRESH_PATHS.has(path) && options.skipAuthRefresh !== true;
+
+  let response = await send(path, method, options);
+
+  if (response.status === 401 && canRefresh) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed === null) {
+      accessToken = null;
+      sessionExpiredHandler?.();
+    } else {
+      response = await send(path, method, options);
+      if (response.status === 401) {
+        accessToken = null;
+        sessionExpiredHandler?.();
+      }
+    }
+  }
+
+  if (!response.ok) {
+    const payload = await readJson(response);
+    throw parseApiError(response.status, payload, response.headers);
+  }
+
+  return {
+    blob: await response.blob(),
+    filename: filenameFromDisposition(response.headers.get('content-disposition')),
+    contentType: response.headers.get('content-type') ?? '',
+  };
+}
+
 export function getHealthLive(signal?: AbortSignal): Promise<HealthResponse> {
   return apiRequest<HealthResponse>('/api/health/live', { signal });
 }

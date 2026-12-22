@@ -58,6 +58,77 @@ export const DECISION_KIND_LABELS: Record<string, string> = {
   REOPEN: 'Возвращено в работу',
 };
 
+export const DOCUMENT_KIND_LABELS: Record<string, string> = {
+  CONTRACT: 'Договор',
+  INVOICE: 'Счёт',
+  RECEIPT: 'Квитанция',
+  WAYBILL: 'Накладная',
+  OFFER: 'Коммерческое предложение',
+  PHOTO: 'Фото',
+  OTHER: 'Прочее',
+};
+
+export const DOCUMENT_KINDS = [
+  'CONTRACT',
+  'INVOICE',
+  'RECEIPT',
+  'WAYBILL',
+  'OFFER',
+  'PHOTO',
+  'OTHER',
+] as const;
+
+export const AUDIT_ENTITY_LABELS: Record<string, string> = {
+  User: 'Пользователь',
+  Event: 'Мероприятие',
+  PurchaseRequest: 'Заявка',
+  PurchaseOrder: 'Заказ',
+  Document: 'Документ',
+  Invitation: 'Приглашение',
+  Offer: 'Предложение',
+  Revision: 'Смета',
+  Payment: 'Платёж',
+  Parcel: 'Посылка',
+  Issue: 'Проблема',
+  Product: 'Товар',
+  Supplier: 'Поставщик',
+};
+
+export const AUDIT_ACTION_LABELS: Record<string, string> = {
+  'user.approved': 'Пользователь одобрен',
+  'user.rejected': 'Пользователь отклонён',
+  'user.blocked': 'Пользователь заблокирован',
+  'user.unblocked': 'Пользователь разблокирован',
+  'user.password-reset': 'Пароль сброшен',
+  'user.invited-admin': 'Приглашён администратор',
+  'event.created': 'Мероприятие создано',
+  'event.updated': 'Мероприятие изменено',
+  'event.deleted': 'Мероприятие удалено',
+  'request.created': 'Заявка создана',
+  'request.updated': 'Заявка изменена',
+  'request.deleted': 'Заявка удалена',
+  'request.submitted': 'Заявка опубликована',
+  'request.claimed': 'Заявка взята в работу',
+  'request.cancelled': 'Заявка отменена',
+  'request.archived': 'Заявка архивирована',
+  'orders.created': 'Заказы оформлены',
+  'order.paid': 'Заказ оплачен',
+  'document.uploaded': 'Документ загружен',
+  'document.deleted': 'Документ удалён',
+};
+
+export function formatDocumentKindLabel(kind: string): string {
+  return DOCUMENT_KIND_LABELS[kind] ?? kind;
+}
+
+export function formatAuditEntityLabel(entity: string): string {
+  return AUDIT_ENTITY_LABELS[entity] ?? entity;
+}
+
+export function formatAuditActionLabel(action: string): string {
+  return AUDIT_ACTION_LABELS[action] ?? action;
+}
+
 const STATUS_LABELS: Record<string, string> = {
   ...REQUEST_STATUS_LABELS,
   ...ORDER_STATUS_LABELS,

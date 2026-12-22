@@ -4,9 +4,11 @@ import { POLL_INTERVAL_MS } from '@/shared/lib/polling';
 import {
   approveAdminUser,
   blockAdminUser,
+  getAdminAudit,
   getAdminUsers,
   rejectAdminUser,
   unblockAdminUser,
+  type AdminAuditParams,
   type AdminUsersParams,
 } from '../api/adminApi';
 
@@ -28,6 +30,31 @@ export function useAdminUsersQuery(params: AdminUsersParams) {
     queryFn: ({ signal }) => getAdminUsers(params, signal),
     refetchInterval: POLL_INTERVAL_MS,
     refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+    staleTime: 15_000,
+  });
+}
+
+export function adminAuditQueryKey(params: AdminAuditParams) {
+  return [
+    'admin',
+    'audit',
+    params.entity ?? '',
+    params.entityId ?? '',
+    params.actorId ?? '',
+    params.from ?? '',
+    params.to ?? '',
+    params.page ?? 1,
+    params.pageSize ?? 20,
+    params.sort ?? 'createdAt',
+    params.direction ?? 'desc',
+  ] as const;
+}
+
+export function useAdminAuditQuery(params: AdminAuditParams) {
+  return useQuery({
+    queryKey: adminAuditQueryKey(params),
+    queryFn: ({ signal }) => getAdminAudit(params, signal),
     refetchOnWindowFocus: true,
     staleTime: 15_000,
   });

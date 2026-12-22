@@ -11,6 +11,7 @@ import {
   useProductsQuery,
   useUnitsQuery,
 } from '@/features/catalog/api/catalogQueries';
+import { DocumentsPanel } from '@/features/documents/ui/DocumentsPanel';
 import { RequestInvitationsPanel } from '@/features/offers/ui/RequestInvitationsPanel';
 import { RevisionsPanel } from '@/features/offers/ui/RevisionsPanel';
 import { useCreateOrders } from '@/features/orders/api/orderQueries';
@@ -999,6 +1000,8 @@ export function RequestDetailsPage() {
       ) : null}
 
       <RevisionsPanel requestId={request.id} />
+
+      <DocumentsPanel requestId={request.id} requestStatus={request.status} />
 
       <Card className="min-w-0">
         <CardHeader className="flex-row items-center justify-between gap-2">

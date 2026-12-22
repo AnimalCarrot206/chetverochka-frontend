@@ -6,6 +6,41 @@ export type AdminUserListResponse = components['schemas']['AdminUserListResponse
 export type AdminUserResponse = components['schemas']['AdminUserResponseDto'];
 export type ReasonVersionRequest = components['schemas']['ReasonVersionDto'];
 export type VersionRequest = components['schemas']['VersionDto'];
+export type AuditEntry = components['schemas']['AuditDto'];
+export type AuditListResponse = components['schemas']['AuditListResponseDto'];
+
+export interface AdminAuditParams {
+  entity?: string;
+  entityId?: string;
+  actorId?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  pageSize?: number;
+  sort?: 'id' | 'createdAt' | 'entity' | 'entityId' | 'actorId' | 'action';
+  direction?: 'asc' | 'desc';
+}
+
+export function getAdminAudit(
+  params: AdminAuditParams,
+  signal?: AbortSignal,
+): Promise<AuditListResponse> {
+  return apiRequest<AuditListResponse>('/api/admin/audit', {
+    method: 'GET',
+    signal,
+    query: {
+      entity: params.entity,
+      entityId: params.entityId,
+      actorId: params.actorId,
+      from: params.from,
+      to: params.to,
+      page: params.page,
+      pageSize: params.pageSize,
+      sort: params.sort,
+      direction: params.direction,
+    },
+  });
+}
 
 export interface AdminUsersParams {
   role?: string;

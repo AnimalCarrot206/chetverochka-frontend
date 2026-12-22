@@ -102,6 +102,15 @@ const orderMocks = vi.hoisted(() => ({
 
 vi.mock('@/features/orders/api/orderApi', () => orderMocks);
 
+const documentMocks = vi.hoisted(() => ({
+  getDocuments: vi.fn(),
+  uploadDocument: vi.fn(),
+  downloadDocument: vi.fn(),
+  deleteDocument: vi.fn(),
+}));
+
+vi.mock('@/features/documents/api/documentApi', () => documentMocks);
+
 function OrdersStub() {
   const location = useLocation();
   return <div>Список заказов {location.search}</div>;
@@ -200,6 +209,7 @@ function setupSuccessMocks(): void {
     data: [{ id: 'sup-1', name: 'Поставщик А' }],
     meta: { page: 1, pageSize: 100, total: 1, totalPages: 1 },
   });
+  documentMocks.getDocuments.mockResolvedValue({ data: [] });
 }
 
 function renderPage(user: User = organizer) {

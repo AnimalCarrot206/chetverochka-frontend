@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { errorToMessage } from '@/features/auth/lib/formErrors';
 import { useAuth } from '@/features/auth/model/auth-context';
+import { DocumentsPanel } from '@/features/documents/ui/DocumentsPanel';
 import { useOrderQuery } from '@/features/orders/api/orderQueries';
 import { useRequestCommand, useRequestQuery } from '@/features/requests/api/requestQueries';
 import { OrderParcelsPanel } from '@/features/deliveries/ui/OrderParcelsPanel';
@@ -210,6 +211,12 @@ export function OrderDetailsPage() {
           </Card>
 
           {isSupplier ? <SupplierPackingPanel order={order} /> : null}
+
+          <DocumentsPanel
+            requestId={order.requestId}
+            orderId={order.id}
+            requestStatus={completedRequest?.status}
+          />
 
           {showParcels && (isOrganizer || isPurchaser) ? (
             <OrderParcelsPanel

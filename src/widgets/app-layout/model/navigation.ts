@@ -1,12 +1,14 @@
 import {
   Bell,
   CalendarDays,
+  ChartColumn,
   ClipboardList,
   Inbox,
   LayoutDashboard,
   Mail,
   Map as MapIcon,
   Package,
+  ScrollText,
   ShoppingCart,
   Tags,
   Truck,
@@ -52,10 +54,17 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     roles: ['ORGANIZER', 'PURCHASER', 'SUPPLIER', 'ADMIN'],
   },
   { to: '/suppliers', label: 'Поставщики', icon: Truck, roles: ['PURCHASER', 'SUPPLIER'] },
+  {
+    to: '/reports',
+    label: 'Отчёты',
+    icon: ChartColumn,
+    roles: ['ORGANIZER', 'PURCHASER'],
+  },
   { to: '/notifications', label: 'Уведомления', icon: Bell },
   { to: '/profile', label: 'Профиль', icon: UserRound },
   { to: '/admin/users', label: 'Пользователи', icon: Users, roles: ['ADMIN'] },
   { to: '/admin/catalog', label: 'Справочники', icon: Tags, roles: ['ADMIN'] },
+  { to: '/admin/audit', label: 'Аудит', icon: ScrollText, roles: ['ADMIN'] },
 ];
 
 export function navigationForRole(role: UserRole): NavigationItem[] {

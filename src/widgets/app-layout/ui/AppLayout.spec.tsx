@@ -57,6 +57,7 @@ describe('AppLayout', () => {
   it('shows the users section only to ADMIN', () => {
     renderLayout({ ...baseUser, role: 'ADMIN' });
     expect(screen.getByRole('link', { name: 'Пользователи' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Аудит' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Профиль' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Открыть меню' })).toBeInTheDocument();
     expect(screen.getByText('Содержимое страницы')).toBeInTheDocument();
@@ -66,6 +67,8 @@ describe('AppLayout', () => {
   it('hides admin-only navigation from other roles', () => {
     renderLayout(baseUser);
     expect(screen.queryByRole('link', { name: 'Пользователи' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Аудит' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Отчёты' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Уведомления' })).toBeInTheDocument();
     expect(screen.getByText('Центр уведомлений')).toBeInTheDocument();
   });

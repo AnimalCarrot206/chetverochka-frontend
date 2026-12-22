@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireAuth } from '@/features/auth/ui/RequireAuth';
 import { RequireRole } from '@/features/auth/ui/RequireRole';
 import { AppLayout } from '@/widgets/app-layout/ui/AppLayout';
+import { AdminAuditPage } from '@/pages/admin-audit/ui/AdminAuditPage';
 import { AdminCatalogPage } from '@/pages/admin-catalog/ui/AdminCatalogPage';
 import { AdminUsersPage } from '@/pages/admin-users/ui/AdminUsersPage';
 import { DeliveriesPage } from '@/pages/deliveries/ui/DeliveriesPage';
@@ -22,6 +23,7 @@ import { OrdersPage } from '@/pages/orders/ui/OrdersPage';
 import { ProductsPage } from '@/pages/products/ui/ProductsPage';
 import { ProfilePage } from '@/pages/profile/ui/ProfilePage';
 import { RegisterPage } from '@/pages/register/ui/RegisterPage';
+import { ReportsPage } from '@/pages/reports/ui/ReportsPage';
 import { RequestComparisonPage } from '@/pages/request-comparison/ui/RequestComparisonPage';
 import { RequestDetailsPage } from '@/pages/request-details/ui/RequestDetailsPage';
 import { RequestReviewPage } from '@/pages/request-review/ui/RequestReviewPage';
@@ -59,6 +61,7 @@ export function AppRouter() {
             <Route path="/requests/:id" element={<RequestDetailsPage />} />
             <Route path="/requests/:id/comparison" element={<RequestComparisonPage />} />
             <Route path="/requests/:id/review" element={<RequestReviewPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
           </Route>
           <Route element={<RequireRole allow={['COURIER']} />}>
             <Route path="/orders/free" element={<FreeOrdersPage />} />
@@ -84,6 +87,7 @@ export function AppRouter() {
           <Route element={<RequireRole allow={['ADMIN']} />}>
             <Route path="/admin/users" element={<AdminUsersPage />} />
             <Route path="/admin/catalog" element={<AdminCatalogPage />} />
+            <Route path="/admin/audit" element={<AdminAuditPage />} />
           </Route>
         </Route>
       </Route>

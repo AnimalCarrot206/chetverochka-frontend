@@ -52,9 +52,17 @@ const requestMocks = vi.hoisted(() => ({
   getHistory: vi.fn(),
 }));
 
+const documentMocks = vi.hoisted(() => ({
+  getDocuments: vi.fn(),
+  uploadDocument: vi.fn(),
+  downloadDocument: vi.fn(),
+  deleteDocument: vi.fn(),
+}));
+
 vi.mock('@/features/orders/api/orderApi', () => orderMocks);
 vi.mock('@/features/deliveries/api/deliveryApi', () => deliveryMocks);
 vi.mock('@/features/requests/api/requestApi', () => requestMocks);
+vi.mock('@/features/documents/api/documentApi', () => documentMocks);
 
 const organizer: User = {
   id: 'org-1',
@@ -202,6 +210,8 @@ beforeEach(() => {
   });
   requestMocks.archiveRequest.mockReset();
   requestMocks.archiveRequest.mockResolvedValue({ data: { status: 'ARCHIVED', version: 6 } });
+  documentMocks.getDocuments.mockReset();
+  documentMocks.getDocuments.mockResolvedValue({ data: [] });
 });
 
 afterEach(() => {

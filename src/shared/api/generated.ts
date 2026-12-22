@@ -1363,6 +1363,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/requests/{rid}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Документы заявки */
+        get: operations["requestDocumentsList"];
+        put?: never;
+        /** Загрузить документ */
+        post: operations["requestDocumentsUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Скачать документ (Content-Disposition: attachment) */
+        get: operations["documentsDownload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Удалить документ (только автор до архива) */
+        delete: operations["documentsDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/requests/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Экспорт отчёта по заявкам в CSV (UTF-8 BOM) или XLSX */
+        get: operations["reportsRequestsExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Отчёт по заявкам с итогами */
+        get: operations["reportsRequestsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health/live": {
         parameters: {
             query?: never;
@@ -3024,6 +3110,86 @@ export interface components {
         };
         PayOrderResponseDto: {
             data: components["schemas"]["PayOrderResultDto"];
+        };
+        DocumentDto: {
+            /** @example 50000000-0000-4000-8000-000000000001 */
+            id: string;
+            /** @example 10000000-0000-4000-8000-000000000001 */
+            requestId: string;
+            /** Format: uuid */
+            orderId: string | null;
+            /** @example 10000000-0000-4000-8000-000000000002 */
+            authorId: string;
+            /** @example Договор поставки.pdf */
+            name: string;
+            /**
+             * @example CONTRACT
+             * @enum {string}
+             */
+            kind: "CONTRACT" | "INVOICE" | "RECEIPT" | "WAYBILL" | "OFFER" | "PHOTO" | "OTHER";
+            /** @example application/pdf */
+            mime: string;
+            /** @example 102400 */
+            size: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        DocumentListResponseDto: {
+            data: components["schemas"]["DocumentDto"][];
+        };
+        UploadDocumentBodyDto: {
+            /** Format: binary */
+            file: string;
+            /** @enum {string} */
+            kind: "CONTRACT" | "INVOICE" | "RECEIPT" | "WAYBILL" | "OFFER" | "PHOTO" | "OTHER";
+            /** Format: uuid */
+            orderId?: string;
+        };
+        DocumentResponseDto: {
+            data: components["schemas"]["DocumentDto"];
+        };
+        ReportRequestRowDto: {
+            /** @example REQ-000001 */
+            number: string;
+            /** @example Конференция 2026 */
+            eventName: string;
+            /** @example Посуда для кофе-брейка */
+            title: string;
+            /** @enum {string} */
+            status: "DRAFT" | "NEW" | "COLLECTING" | "REVIEW" | "REWORK" | "APPROVED" | "ORDERED" | "IN_DELIVERY" | "PARTIAL" | "COMPLETED" | "CANCELLED" | "ARCHIVED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            deadline: string;
+            /** @example Анна Организатор */
+            organizerName: string;
+            /** @example Борис Закупщик */
+            purchaserName: string | null;
+            /** @example 10000.00 */
+            budgetLimit: string;
+            /** @example 936.50 */
+            committed: string;
+            /** @example 600.00 */
+            paid: string;
+            /** @example 336.50 */
+            remainingToPay: string;
+            /** Format: date-time */
+            acceptedAt: string | null;
+        };
+        ReportTotalsDto: {
+            /** @example 10000.00 */
+            budgetLimit: string;
+            /** @example 936.50 */
+            committed: string;
+            /** @example 600.00 */
+            paid: string;
+            /** @example 336.50 */
+            remainingToPay: string;
+        };
+        ReportsRequestsResponseDto: {
+            data: components["schemas"]["ReportRequestRowDto"][];
+            meta: components["schemas"]["ListMetaDto"];
+            totals: components["schemas"]["ReportTotalsDto"];
         };
         HealthStatusDto: {
             /**
@@ -8815,6 +8981,353 @@ export interface operations {
             };
             /** @description PAYMENT_EXISTS, VERSION_CONFLICT или INVALID_STATE */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    requestDocumentsList: {
+        parameters: {
+            query?: {
+                /** @description Обязателен для поставщика */
+                orderId?: string;
+                kind?: "CONTRACT" | "INVOICE" | "RECEIPT" | "WAYBILL" | "OFFER" | "PHOTO" | "OTHER";
+            };
+            header?: never;
+            path: {
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Список документов */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentListResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ запрещён */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заявка или заказ не найдены */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    requestDocumentsUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadDocumentBodyDto"];
+            };
+        };
+        responses: {
+            /** @description Документ загружен */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ запрещён */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Заявка или заказ не найдены */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Тип файла не поддерживается */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    documentsDownload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Поток файла */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ запрещён */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Документ не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    documentsDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Документ удалён */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Удалять может только автор */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Документ не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    reportsRequestsExport: {
+        parameters: {
+            query: {
+                /** @description Начало периода по дате создания заявки */
+                from: string;
+                /** @description Конец периода (не включая) */
+                to: string;
+                eventId?: string;
+                status?: "DRAFT" | "NEW" | "COLLECTING" | "REVIEW" | "REWORK" | "APPROVED" | "ORDERED" | "IN_DELIVERY" | "PARTIAL" | "COMPLETED" | "CANCELLED" | "ARCHIVED";
+                purchaserId?: string;
+                /** @description Только завершённые и архивные с приёмкой */
+                closedOnly?: boolean;
+                format: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Файл отчёта */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["ErrorResponseDto"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["ErrorResponseDto"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ запрещён */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["ErrorResponseDto"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    reportsRequestsList: {
+        parameters: {
+            query: {
+                /** @description Начало периода по дате создания заявки */
+                from: string;
+                /** @description Конец периода (не включая) */
+                to: string;
+                eventId?: string;
+                status?: "DRAFT" | "NEW" | "COLLECTING" | "REVIEW" | "REWORK" | "APPROVED" | "ORDERED" | "IN_DELIVERY" | "PARTIAL" | "COMPLETED" | "CANCELLED" | "ARCHIVED";
+                purchaserId?: string;
+                /** @description Только завершённые и архивные с приёмкой */
+                closedOnly?: boolean;
+                page?: number;
+                pageSize?: number;
+                sort?: "createdAt" | "deadline" | "title" | "status" | "budgetLimit";
+                direction?: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Строки отчёта, meta и totals */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportsRequestsResponseDto"];
+                };
+            };
+            /** @description Ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Требуется вход */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Доступ запрещён */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
