@@ -1,6 +1,8 @@
 import {
   Bell,
   CalendarDays,
+  ClipboardList,
+  Inbox,
   LayoutDashboard,
   Package,
   Tags,
@@ -22,6 +24,14 @@ export interface NavigationItem {
 export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { to: '/', label: 'Сводка', icon: LayoutDashboard, end: true },
   { to: '/events', label: 'Мероприятия', icon: CalendarDays, roles: ['ORGANIZER'] },
+  {
+    to: '/requests',
+    label: 'Заявки',
+    icon: ClipboardList,
+    roles: ['ORGANIZER', 'PURCHASER'],
+    end: true,
+  },
+  { to: '/requests/free', label: 'Свободные заявки', icon: Inbox, roles: ['PURCHASER'], end: true },
   {
     to: '/products',
     label: 'Каталог',

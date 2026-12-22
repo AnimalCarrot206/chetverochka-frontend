@@ -15,7 +15,10 @@ import { NotificationsPage } from '@/pages/notifications/ui/NotificationsPage';
 import { ProductsPage } from '@/pages/products/ui/ProductsPage';
 import { ProfilePage } from '@/pages/profile/ui/ProfilePage';
 import { RegisterPage } from '@/pages/register/ui/RegisterPage';
+import { RequestDetailsPage } from '@/pages/request-details/ui/RequestDetailsPage';
+import { RequestsPage } from '@/pages/requests/ui/RequestsPage';
 import { ResetPasswordPage } from '@/pages/reset-password/ui/ResetPasswordPage';
+import { FreeRequestsPage } from '@/pages/free-requests/ui/FreeRequestsPage';
 import { SuppliersPage } from '@/pages/suppliers/ui/SuppliersPage';
 import { VerifyPage } from '@/pages/verify/ui/VerifyPage';
 
@@ -39,6 +42,11 @@ export function AppRouter() {
           </Route>
           <Route element={<RequireRole allow={['ORGANIZER', 'PURCHASER', 'SUPPLIER', 'ADMIN']} />}>
             <Route path="/products" element={<ProductsPage />} />
+          </Route>
+          <Route element={<RequireRole allow={['ORGANIZER', 'PURCHASER']} />}>
+            <Route path="/requests" element={<RequestsPage />} />
+            <Route path="/requests/free" element={<FreeRequestsPage />} />
+            <Route path="/requests/:id" element={<RequestDetailsPage />} />
           </Route>
           <Route element={<RequireRole allow={['PURCHASER', 'SUPPLIER']} />}>
             <Route path="/suppliers" element={<SuppliersPage />} />
