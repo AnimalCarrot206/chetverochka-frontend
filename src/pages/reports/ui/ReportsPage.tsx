@@ -379,9 +379,7 @@ export function ReportsPage() {
                       <td className="py-2 pr-3 whitespace-nowrap">{formatDate(row.createdAt)}</td>
                       <td className="py-2 pr-3 whitespace-nowrap">{formatDate(row.deadline)}</td>
                       <td className="max-w-44 py-2 pr-3 break-words">{row.organizerName}</td>
-                      <td className="max-w-44 py-2 pr-3 break-words">
-                        {row.purchaserName ?? '—'}
-                      </td>
+                      <td className="max-w-44 py-2 pr-3 break-words">{row.purchaserName ?? '—'}</td>
                       <td className="py-2 pr-3 text-right whitespace-nowrap">
                         {formatMoney(row.budgetLimit)}
                       </td>

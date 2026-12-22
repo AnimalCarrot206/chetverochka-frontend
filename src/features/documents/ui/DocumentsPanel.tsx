@@ -5,18 +5,11 @@ import { useAuth } from '@/features/auth/model/auth-context';
 import { FormField, controlClassName } from '@/features/auth/ui/FormField';
 import { saveBlob } from '@/shared/lib/download';
 import { formatDateTime } from '@/shared/lib/format';
-import {
-  DOCUMENT_KINDS,
-  formatDocumentKindLabel,
-} from '@/shared/lib/labels';
+import { DOCUMENT_KINDS, formatDocumentKindLabel } from '@/shared/lib/labels';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
-import {
-  downloadDocument,
-  type DocumentKind,
-  type DocumentsParams,
-} from '../api/documentApi';
+import { downloadDocument, type DocumentKind, type DocumentsParams } from '../api/documentApi';
 import { useDeleteDocument, useDocumentsQuery, useUploadDocument } from '../api/documentQueries';
 
 const ACCEPT =
@@ -58,11 +51,7 @@ export function DocumentsPanel({ requestId, orderId, requestStatus }: DocumentsP
     ...(orderId !== undefined && orderId !== '' ? { orderId } : {}),
     ...(kindFilter !== '' ? { kind: kindFilter } : {}),
   };
-  const query = useDocumentsQuery(
-    requestId,
-    listParams,
-    isSupportedRole && !missingSupplierOrder,
-  );
+  const query = useDocumentsQuery(requestId, listParams, isSupportedRole && !missingSupplierOrder);
   const uploadMutation = useUploadDocument(requestId);
   const deleteMutation = useDeleteDocument(requestId);
 
@@ -135,8 +124,8 @@ export function DocumentsPanel({ requestId, orderId, requestStatus }: DocumentsP
       <CardHeader>
         <CardTitle>Документы</CardTitle>
         <CardDescription>
-          PDF, PNG, JPEG, CSV и XLSX до 10 МиБ. Файлы доступны участникам заявки, поставщик
-          видит только документы своего заказа.
+          PDF, PNG, JPEG, CSV и XLSX до 10 МиБ. Файлы доступны участникам заявки, поставщик видит
+          только документы своего заказа.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex min-w-0 flex-col gap-4">

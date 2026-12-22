@@ -117,13 +117,12 @@ describe('DocumentsPanel', () => {
 
     expect(await screen.findByText('Договор поставки.pdf')).toBeInTheDocument();
     expect(screen.getByText('Счёт на оплату.pdf')).toBeInTheDocument();
-    expect(documentMocks.getDocuments).toHaveBeenCalledWith(
-      'req-1',
-      {},
-      expect.any(AbortSignal),
-    );
+    expect(documentMocks.getDocuments).toHaveBeenCalledWith('req-1', {}, expect.any(AbortSignal));
 
-    await user.selectOptions(screen.getByLabelText('Тип документа', { selector: '#documents-filter-kind' }), 'INVOICE');
+    await user.selectOptions(
+      screen.getByLabelText('Тип документа', { selector: '#documents-filter-kind' }),
+      'INVOICE',
+    );
     await waitFor(() => {
       expect(documentMocks.getDocuments).toHaveBeenLastCalledWith(
         'req-1',
@@ -154,7 +153,10 @@ describe('DocumentsPanel', () => {
     expect(screen.getByText('Выберите тип документа')).toBeInTheDocument();
     expect(documentMocks.uploadDocument).not.toHaveBeenCalled();
 
-    await user.selectOptions(screen.getByLabelText('Тип документа', { selector: '#document-upload-kind' }), 'CONTRACT');
+    await user.selectOptions(
+      screen.getByLabelText('Тип документа', { selector: '#document-upload-kind' }),
+      'CONTRACT',
+    );
     await user.click(screen.getByRole('button', { name: 'Загрузить' }));
     expect(screen.getByText('Выберите файл для загрузки')).toBeInTheDocument();
 
@@ -208,7 +210,10 @@ describe('DocumentsPanel', () => {
       expect.any(AbortSignal),
     );
 
-    await user.selectOptions(screen.getByLabelText('Тип документа', { selector: '#document-upload-kind' }), 'INVOICE');
+    await user.selectOptions(
+      screen.getByLabelText('Тип документа', { selector: '#document-upload-kind' }),
+      'INVOICE',
+    );
     const file = new File(['pdf'], 'schet.pdf', { type: 'application/pdf' });
     await user.upload(screen.getByLabelText('Файл'), file);
     await user.click(screen.getByRole('button', { name: 'Загрузить' }));

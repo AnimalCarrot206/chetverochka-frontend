@@ -5,11 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { User } from '@/entities/user/model/types';
 import { AuthContext, type AuthContextValue } from '@/features/auth/model/auth-context';
-import type {
-  EventItem,
-  EventListResponse,
-  EventsParams,
-} from '@/features/events/api/eventApi';
+import type { EventItem, EventListResponse, EventsParams } from '@/features/events/api/eventApi';
 import type {
   ReportRequestRow,
   ReportsExportParams,
@@ -97,7 +93,9 @@ const row: ReportRequestRow = {
   acceptedAt: '2026-12-23T10:00:00.000Z',
 };
 
-function reportsResponse(overrides: Partial<ReportsRequestsResponse> = {}): ReportsRequestsResponse {
+function reportsResponse(
+  overrides: Partial<ReportsRequestsResponse> = {},
+): ReportsRequestsResponse {
   return {
     data: [row],
     meta: { page: 1, pageSize: 20, total: 1, totalPages: 1 },
@@ -229,8 +227,7 @@ describe('ReportsPage', () => {
       .mockResolvedValueOnce({
         blob: xlsxBlob,
         filename: null,
-        contentType:
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
     renderPage();
 
