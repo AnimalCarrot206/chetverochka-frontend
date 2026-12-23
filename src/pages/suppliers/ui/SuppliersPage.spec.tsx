@@ -138,13 +138,18 @@ describe('SuppliersPage', () => {
     );
     renderSuppliers('SUPPLIER');
 
-    const addressInput = await screen.findByLabelText('Адрес забора');
-    await user.clear(addressInput);
-    await user.type(addressInput, 'г. Москва, ул. Новая, д. 2');
+    const streetInput = await screen.findByLabelText('Улица / проспект / переулок');
+    expect(streetInput).toHaveValue('ул. Складская');
+    await user.clear(streetInput);
+    await user.type(streetInput, 'ул. Новая');
+    const houseInput = screen.getByLabelText('Дом / корпус');
+    await user.clear(houseInput);
+    await user.type(houseInput, '2');
     await user.click(screen.getByRole('button', { name: 'Сохранить изменения' }));
 
     expect(await screen.findByText('Данные уже изменены')).toBeInTheDocument();
-    expect(screen.getByLabelText('Адрес забора')).toHaveValue('г. Москва, ул. Новая, д. 2');
+    expect(screen.getByLabelText('Улица / проспект / переулок')).toHaveValue('ул. Новая');
+    expect(screen.getByLabelText('Дом / корпус')).toHaveValue('2');
 
     apiMocks.getSupplierMe.mockResolvedValueOnce({
       data: { ...supplier, pickupAddress: 'г. Москва, ул. Актуальная, д. 3', version: 2 },
@@ -152,7 +157,8 @@ describe('SuppliersPage', () => {
     await user.click(screen.getByRole('button', { name: 'Обновить данные' }));
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Адрес забора')).toHaveValue('г. Москва, ул. Актуальная, д. 3');
+      expect(screen.getByLabelText('Улица / проспект / переулок')).toHaveValue('ул. Актуальная');
+      expect(screen.getByLabelText('Дом / корпус')).toHaveValue('3');
     });
   });
 });

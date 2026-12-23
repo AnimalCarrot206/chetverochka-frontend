@@ -10,6 +10,15 @@ import {
   useUpdateSupplierMe,
 } from '@/features/suppliers/api/supplierQueries';
 import { ApiError } from '@/shared/api/client';
+import {
+  EMPTY_ADDRESS,
+  formatAddress,
+  parseAddress,
+  validateAddress,
+  type AddressParts,
+  type AddressValidationErrors,
+} from '@/shared/lib/address';
+import { AddressFields } from '@/shared/ui/AddressFields';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
@@ -181,8 +190,9 @@ function SupplierProfileView() {
   const supplier = query.data?.data;
 
   const [name, setName] = useState('');
-  const [pickupAddress, setPickupAddress] = useState('');
+  const [address, setAddress] = useState<AddressParts>({ ...EMPTY_ADDRESS });
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; pickupAddress?: string }>({});
+  const [addressErrors, setAddressErrors] = useState<AddressValidationErrors>({});
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
@@ -192,7 +202,7 @@ function SupplierProfileView() {
     if (supplier !== undefined && initializedId.current !== supplier.id) {
       initializedId.current = supplier.id;
       setName(supplier.name);
-      setPickupAddress(supplier.pickupAddress);
+      setAddress(parseAddress(supplier.pickupAddress));
     }
   }, [supplier]);
 
@@ -204,14 +214,12 @@ function SupplierProfileView() {
     setError(null);
     setConflict(false);
     const trimmedName = name.trim();
-    const trimmedAddress = pickupAddress.trim();
+    const nextAddressErrors = validateAddress(address);
     const errors: { name?: string; pickupAddress?: string } = {};
     if (trimmedName === '') errors.name = 'Укажите название поставщика';
     else if (trimmedName.length > 255) errors.name = 'Название не должно превышать 255 символов';
-    if (trimmedAddress === '') errors.pickupAddress = 'Укажите адрес забора';
-    else if (trimmedAddress.length > 500)
-      errors.pickupAddress = 'Адрес не должен превышать 500 символов';
-    if (Object.keys(errors).length > 0) {
+    setAddressErrors(nextAddressErrors);
+    if (Object.keys(errors).length > 0 || Object.keys(nextAddressErrors).length > 0) {
       setFieldErrors(errors);
       return;
     }
@@ -220,12 +228,13 @@ function SupplierProfileView() {
       {
         version: supplier.version,
         name: trimmedName,
-        pickupAddress: trimmedAddress,
+        pickupAddress: formatAddress(address),
       },
       {
         onSuccess: (response) => {
           setName(response.data.name);
-          setPickupAddress(response.data.pickupAddress);
+          setAddress(parseAddress(response.data.pickupAddress));
+          setAddressErrors({});
           setSuccess('Профиль поставщика обновлён.');
         },
         onError: (mutationError: unknown) => {
@@ -260,10 +269,11 @@ function SupplierProfileView() {
     const fresh = result.data?.data;
     if (fresh !== undefined) {
       setName(fresh.name);
-      setPickupAddress(fresh.pickupAddress);
+      setAddress(parseAddress(fresh.pickupAddress));
       setConflict(false);
       setError(null);
       setFieldErrors({});
+      setAddressErrors({});
     }
   };
 
@@ -364,22 +374,22 @@ function SupplierProfileView() {
                 }}
               />
             </FormField>
-            <FormField id="supplier-address" label="Адрес забора" error={fieldErrors.pickupAddress}>
-              <textarea
-                id="supplier-address"
-                rows={2}
-                maxLength={500}
-                className={controlClassName}
-                value={pickupAddress}
-                aria-invalid={fieldErrors.pickupAddress !== undefined ? true : undefined}
-                onChange={(event) => {
-                  setPickupAddress(event.target.value);
-                  setFieldErrors({ ...fieldErrors, pickupAddress: undefined });
-                  setError(null);
-                  setConflict(false);
-                }}
-              />
-            </FormField>
+            <AddressFields
+              idPrefix="supplier-address"
+              label="Адрес забора"
+              value={address}
+              errors={{
+                ...addressErrors,
+                address: addressErrors.address ?? fieldErrors.pickupAddress,
+              }}
+              onChange={(next) => {
+                setAddress(next);
+                setAddressErrors({});
+                setFieldErrors({ ...fieldErrors, pickupAddress: undefined });
+                setError(null);
+                setConflict(false);
+              }}
+            />
             <div>
               <Button type="submit" disabled={mutation.isPending}>
                 {mutation.isPending ? 'Сохраняем…' : 'Сохранить изменения'}

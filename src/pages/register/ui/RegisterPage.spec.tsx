@@ -55,7 +55,10 @@ describe('RegisterPage', () => {
     expect(screen.queryByLabelText('Название поставщика')).not.toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Роль'), 'SUPPLIER');
     expect(screen.getByLabelText('Название поставщика')).toBeInTheDocument();
-    expect(screen.getByLabelText('Адрес самовывоза')).toBeInTheDocument();
+    expect(screen.getByLabelText('Город')).toBeInTheDocument();
+    expect(screen.getByLabelText('Улица / проспект / переулок')).toBeInTheDocument();
+    expect(screen.getByLabelText('Дом / корпус')).toBeInTheDocument();
+    expect(screen.getByLabelText('Офис / помещение')).toBeInTheDocument();
   });
 
   it('shows EMAIL_TAKEN on the email field and preserves input', async () => {

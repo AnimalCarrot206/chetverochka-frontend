@@ -1,46 +1,64 @@
 import type { CreateEventRequest, EventItem } from '@/features/events/api/eventApi';
+import {
+  EMPTY_ADDRESS,
+  formatAddress,
+  parseAddress,
+  validateAddress,
+  type AddressParts,
+  type AddressValidationErrors,
+} from '@/shared/lib/address';
 import { dateTimeLocalToIso, toDateTimeLocalValue } from '@/shared/lib/datetime';
 
 export interface EventFormValues {
   name: string;
   type: string;
-  location: string;
+  address: AddressParts;
   startAt: string;
   endAt: string;
   budget: string;
   description: string;
 }
 
+export interface EventFormErrors extends AddressValidationErrors {
+  name?: string;
+  type?: string;
+  startAt?: string;
+  endAt?: string;
+  budget?: string;
+  description?: string;
+}
+
 export const EMPTY_EVENT_FORM: EventFormValues = {
   name: '',
   type: '',
-  location: '',
+  address: { ...EMPTY_ADDRESS },
   startAt: '',
   endAt: '',
   budget: '',
   description: '',
 };
 
-export const EVENT_FORM_FIELDS: readonly (keyof EventFormValues)[] = [
+export const EVENT_FORM_FIELDS = [
   'name',
   'type',
-  'location',
   'startAt',
   'endAt',
   'budget',
   'description',
-];
+] as const satisfies readonly (keyof EventFormValues)[];
 
 const MONEY_PATTERN = /^\d{1,14}(\.\d{1,2})?$/;
 
 export function validateEventForm(values: EventFormValues): {
-  errors: Partial<Record<keyof EventFormValues, string>>;
+  errors: EventFormErrors;
   body: CreateEventRequest | null;
 } {
-  const errors: Partial<Record<keyof EventFormValues, string>> = {};
+  const errors: EventFormErrors = {};
   const name = values.name.trim();
   const type = values.type.trim();
-  const location = values.location.trim();
+  const addressErrors = validateAddress(values.address);
+  Object.assign(errors, addressErrors);
+  const location = formatAddress(values.address);
   const description = values.description.trim();
   const startIso = dateTimeLocalToIso(values.startAt);
   const endIso = dateTimeLocalToIso(values.endAt);
@@ -50,8 +68,6 @@ export function validateEventForm(values: EventFormValues): {
   else if (name.length > 255) errors.name = 'Название не должно превышать 255 символов';
   if (type === '') errors.type = 'Укажите тип мероприятия';
   else if (type.length > 100) errors.type = 'Тип не должен превышать 100 символов';
-  if (location === '') errors.location = 'Укажите место проведения';
-  else if (location.length > 500) errors.location = 'Место не должно превышать 500 символов';
   if (startIso === null) errors.startAt = 'Укажите дату и время начала';
   if (endIso === null) errors.endAt = 'Укажите дату и время окончания';
   if (startIso !== null && endIso !== null && new Date(endIso) < new Date(startIso)) {
@@ -85,7 +101,7 @@ export function eventToForm(event: EventItem): EventFormValues {
   return {
     name: event.name,
     type: event.type,
-    location: event.location,
+    address: parseAddress(event.location),
     startAt: toDateTimeLocalValue(event.startAt),
     endAt: toDateTimeLocalValue(event.endAt),
     budget: event.budget,
