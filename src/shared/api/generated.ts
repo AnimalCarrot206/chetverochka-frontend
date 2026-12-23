@@ -2799,6 +2799,31 @@ export interface components {
             /** @example Появились более выгодные предложения */
             reason: string;
         };
+        QueueOrderDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Москва, склад 1 */
+            pickup: string;
+            /** @example Москва, зал А */
+            destination: string;
+            /** Format: date-time */
+            deadline: string;
+            /** @example 2 */
+            parcelCount: number;
+            /** @example 1 */
+            version: number;
+        };
+        FreeOrdersResponseDto: {
+            data: components["schemas"]["QueueOrderDto"][];
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        PackOrderDto: {
+            /**
+             * @description Актуальная версия заказа
+             * @example 2
+             */
+            version: number;
+        };
         OrderLineDto: {
             /** Format: uuid */
             id: string;
@@ -2859,17 +2884,6 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             lines: components["schemas"]["OrderLineDto"][];
-        };
-        FreeOrdersResponseDto: {
-            data: components["schemas"]["OrderDto"][];
-            meta: components["schemas"]["ListMetaDto"];
-        };
-        PackOrderDto: {
-            /**
-             * @description Актуальная версия заказа
-             * @example 2
-             */
-            version: number;
         };
         OrderResponseDto: {
             data: components["schemas"]["OrderDto"];

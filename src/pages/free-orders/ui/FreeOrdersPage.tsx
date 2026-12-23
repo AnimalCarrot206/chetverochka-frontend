@@ -5,8 +5,6 @@ import { errorToMessage } from '@/features/auth/lib/formErrors';
 import { FormField, controlClassName } from '@/features/auth/ui/FormField';
 import { useClaimOrder, useFreeOrdersQuery } from '@/features/deliveries/api/deliveryQueries';
 import { formatDateTime } from '@/shared/lib/format';
-import { formatStatusLabel } from '@/shared/lib/labels';
-import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -32,7 +30,7 @@ export function FreeOrdersPage() {
       <Card className="min-w-0">
         <CardHeader>
           <CardTitle>Поиск</CardTitle>
-          <CardDescription>По адресу забора, доставки или названию поставщика.</CardDescription>
+          <CardDescription>По адресу забора или доставки.</CardDescription>
         </CardHeader>
         <CardContent>
           <form
@@ -130,12 +128,11 @@ export function FreeOrdersPage() {
           <CardHeader className="flex-row flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <CardTitle className="break-all text-base">Заказ {order.id.slice(0, 8)}</CardTitle>
-              <CardDescription>Создан {formatDateTime(order.createdAt)}</CardDescription>
+              <CardDescription>Доставить до {formatDateTime(order.deadline)}</CardDescription>
             </div>
-            <Badge variant="secondary">{formatStatusLabel(order.status)}</Badge>
           </CardHeader>
           <CardContent className="flex min-w-0 flex-col gap-3 text-sm">
-            <dl className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+            <dl className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="flex min-w-0 flex-col gap-0.5">
                 <dt className="text-xs text-muted-foreground">Адрес забора</dt>
                 <dd className="break-words font-medium">{order.pickup}</dd>
@@ -144,17 +141,11 @@ export function FreeOrdersPage() {
                 <dt className="text-xs text-muted-foreground">Адрес доставки</dt>
                 <dd className="break-words font-medium">{order.destination}</dd>
               </div>
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <dt className="text-xs text-muted-foreground">Посылок</dt>
+                <dd className="font-medium">{order.parcelCount}</dd>
+              </div>
             </dl>
-            <ul className="flex min-w-0 flex-col gap-1">
-              {order.lines.map((line) => (
-                <li key={line.id} className="flex min-w-0 flex-wrap justify-between gap-x-3">
-                  <span className="min-w-0 break-words">{line.name}</span>
-                  <span className="whitespace-nowrap text-muted-foreground">
-                    {line.quantity} {line.unitCode}
-                  </span>
-                </li>
-              ))}
-            </ul>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button
                 type="button"

@@ -41,16 +41,11 @@ const courier: User = {
 
 const freeOrder = {
   id: '11111111-1111-1111-1111-111111111111',
-  revisionId: 'rev-1',
-  requestId: 'req-1',
-  supplierId: 'sup-1',
-  courierId: null,
   pickup: 'Москва, склад 1',
   destination: 'Москва, зал А',
-  status: 'READY',
+  deadline: '2026-12-25T12:00:00.000Z',
+  parcelCount: 2,
   version: 3,
-  createdAt: '2026-12-22T12:00:00.000Z',
-  lines: [{ id: 'line-1', name: 'Стаканы', unitCode: 'шт', quantity: '5.000' }],
 };
 
 function renderPage() {
@@ -98,10 +93,11 @@ describe('FreeOrdersPage', () => {
   it('shows free orders without prices and claims the selected order', async () => {
     const user = userEvent.setup();
     deliveryMocks.claimOrder.mockResolvedValue({
-      data: { ...freeOrder, courierId: courier.id, version: 4 },
+      data: { id: freeOrder.id, courierId: courier.id, version: 4 },
     });
     renderPage();
-    expect(await screen.findByText('Стаканы')).toBeInTheDocument();
+    expect(await screen.findByText('Москва, склад 1')).toBeInTheDocument();
+    expect(screen.getByText('2')).toBeInTheDocument();
     expect(screen.queryByText(/₽/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Взять заказ' }));
     await waitFor(() => {
