@@ -14,6 +14,12 @@
   --border: oklch(0.9 0.005 250);
   --destructive: oklch(0.55 0.19 25);
   --ring: oklch(0.6 0.13 250);
+  --action-comparison: oklch(0.51 0.23 277);
+  --action-comparison-hover: oklch(0.44 0.22 277);
+  --action-comparison-foreground: oklch(0.99 0 0);
+  --action-versions: oklch(0.54 0.25 296);
+  --action-versions-hover: oklch(0.46 0.25 296);
+  --action-versions-foreground: oklch(0.99 0 0);
 }
 
 .dark {
@@ -28,6 +34,12 @@
   --border: oklch(0.33 0.01 250);
   --destructive: oklch(0.68 0.17 25);
   --ring: oklch(0.7 0.12 250);
+  --action-comparison: oklch(0.72 0.16 277);
+  --action-comparison-hover: oklch(0.78 0.14 277);
+  --action-comparison-foreground: oklch(0.16 0.03 277);
+  --action-versions: oklch(0.75 0.16 296);
+  --action-versions-hover: oklch(0.81 0.13 296);
+  --action-versions-foreground: oklch(0.17 0.04 296);
 }
 
 @theme inline {
@@ -42,6 +54,12 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-ring: var(--ring);
+  --color-action-comparison: var(--action-comparison);
+  --color-action-comparison-hover: var(--action-comparison-hover);
+  --color-action-comparison-foreground: var(--action-comparison-foreground);
+  --color-action-versions: var(--action-versions);
+  --color-action-versions-hover: var(--action-versions-hover);
+  --color-action-versions-foreground: var(--action-versions-foreground);
   --radius-lg: 0.625rem;
   --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
