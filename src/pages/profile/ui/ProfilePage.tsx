@@ -11,6 +11,7 @@ import { formatDateTime } from '@/shared/lib/format';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { PasswordInput } from '@/shared/ui/PasswordInput';
 import { errorToMessage, getServerFieldErrors } from '@/features/auth/lib/formErrors';
 import { useAuth } from '@/features/auth/model/auth-context';
 import { AuthAlert } from '@/features/auth/ui/AuthAlert';
@@ -309,11 +310,9 @@ export function ProfilePage() {
               label="Текущий пароль"
               error={passwordErrors.currentPassword?.message}
             >
-              <input
+              <PasswordInput
                 id="profile-current-password"
-                type="password"
                 autoComplete="current-password"
-                className={controlClassName}
                 aria-invalid={passwordErrors.currentPassword ? true : undefined}
                 aria-describedby={
                   passwordErrors.currentPassword ? 'profile-current-password-error' : undefined
@@ -328,11 +327,9 @@ export function ProfilePage() {
               hint="От 12 до 128 символов."
               error={passwordErrors.newPassword?.message}
             >
-              <input
+              <PasswordInput
                 id="profile-new-password"
-                type="password"
                 autoComplete="new-password"
-                className={controlClassName}
                 aria-invalid={passwordErrors.newPassword ? true : undefined}
                 aria-describedby={
                   passwordErrors.newPassword

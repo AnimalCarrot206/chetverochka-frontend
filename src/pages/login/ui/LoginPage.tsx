@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { ApiError } from '@/shared/api/client';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { PasswordInput } from '@/shared/ui/PasswordInput';
 import { resendVerification } from '@/features/auth/api/authApi';
 import {
   errorToMessage,
@@ -195,11 +196,9 @@ export function LoginPage() {
             </FormField>
 
             <FormField id="login-password" label="Пароль" error={errors.password?.message}>
-              <input
+              <PasswordInput
                 id="login-password"
-                type="password"
                 autoComplete="current-password"
-                className={controlClassName}
                 aria-invalid={errors.password ? true : undefined}
                 aria-describedby={errors.password ? 'login-password-error' : undefined}
                 {...register('password')}

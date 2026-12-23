@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { ApiError } from '@/shared/api/client';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { PasswordInput } from '@/shared/ui/PasswordInput';
 import { register as registerAccount, type RegisterRequest } from '@/features/auth/api/authApi';
 import { errorToMessage, getServerFieldErrors } from '@/features/auth/lib/formErrors';
 import { AuthAlert } from '@/features/auth/ui/AuthAlert';
@@ -235,11 +236,9 @@ export function RegisterPage() {
               hint="От 12 до 128 символов."
               error={errors.password?.message}
             >
-              <input
+              <PasswordInput
                 id="register-password"
-                type="password"
                 autoComplete="new-password"
-                className={controlClassName}
                 aria-invalid={errors.password ? true : undefined}
                 aria-describedby={
                   errors.password ? 'register-password-error' : 'register-password-hint'

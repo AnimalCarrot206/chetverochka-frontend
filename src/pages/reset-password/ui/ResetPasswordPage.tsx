@@ -5,11 +5,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { PasswordInput } from '@/shared/ui/PasswordInput';
 import { resetPassword } from '@/features/auth/api/authApi';
 import { errorToMessage, getServerFieldErrors } from '@/features/auth/lib/formErrors';
 import { AuthAlert } from '@/features/auth/ui/AuthAlert';
 import { AuthLayout } from '@/features/auth/ui/AuthLayout';
-import { FormField, controlClassName } from '@/features/auth/ui/FormField';
+import { FormField } from '@/features/auth/ui/FormField';
 
 const resetSchema = z.object({
   newPassword: z
@@ -118,11 +119,9 @@ export function ResetPasswordPage() {
               hint="От 12 до 128 символов."
               error={errors.newPassword?.message}
             >
-              <input
+              <PasswordInput
                 id="reset-new-password"
-                type="password"
                 autoComplete="new-password"
-                className={controlClassName}
                 aria-invalid={errors.newPassword ? true : undefined}
                 aria-describedby={
                   errors.newPassword ? 'reset-new-password-error' : 'reset-new-password-hint'
