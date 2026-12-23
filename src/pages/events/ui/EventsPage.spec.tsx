@@ -115,7 +115,9 @@ describe('EventsPage', () => {
 
     expect(screen.getByText('Укажите название')).toBeInTheDocument();
     expect(screen.getByText('Укажите тип мероприятия')).toBeInTheDocument();
-    expect(screen.getByText('Укажите место проведения')).toBeInTheDocument();
+    expect(screen.getByText('Укажите город')).toBeInTheDocument();
+    expect(screen.getByText('Укажите улицу')).toBeInTheDocument();
+    expect(screen.getByText('Укажите дом или корпус')).toBeInTheDocument();
     expect(screen.getByText('Укажите дату и время начала')).toBeInTheDocument();
     expect(screen.getByText('Укажите дату и время окончания')).toBeInTheDocument();
     expect(apiMocks.createEvent).not.toHaveBeenCalled();
@@ -131,7 +133,10 @@ describe('EventsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Создать мероприятие' }));
     await user.type(screen.getByLabelText('Название'), 'Ежегодная конференция');
     await user.type(screen.getByLabelText('Тип'), 'Конференция');
-    await user.type(screen.getByLabelText('Место'), 'г. Москва');
+    await user.type(screen.getByLabelText('Город'), 'Пермь');
+    await user.type(screen.getByLabelText('Улица / проспект / переулок'), 'ул. Ленина');
+    await user.type(screen.getByLabelText('Дом / корпус'), '10');
+    await user.type(screen.getByLabelText('Офис / помещение'), 'оф. 205');
     fireEvent.change(screen.getByLabelText('Начало'), { target: { value: '2026-12-20T09:00' } });
     fireEvent.change(screen.getByLabelText('Окончание'), {
       target: { value: '2026-12-21T18:00' },
@@ -144,7 +149,7 @@ describe('EventsPage', () => {
       expect(apiMocks.createEvent).toHaveBeenCalledWith({
         name: 'Ежегодная конференция',
         type: 'Конференция',
-        location: 'г. Москва',
+        location: 'г. Пермь, ул. Ленина, д. 10, оф. 205',
         startAt: new Date('2026-12-20T09:00').toISOString(),
         endAt: new Date('2026-12-21T18:00').toISOString(),
         budget: '150000.00',

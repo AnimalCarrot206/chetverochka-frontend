@@ -16,11 +16,14 @@ import {
   EVENT_FORM_FIELDS,
   eventToForm,
   validateEventForm,
+  type EventFormErrors,
   type EventFormValues,
 } from '@/features/events/lib/eventForm';
 import { ApiError } from '@/shared/api/client';
+import type { AddressParts } from '@/shared/lib/address';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
 import { formatStatusLabel } from '@/shared/lib/labels';
+import { AddressFields } from '@/shared/ui/AddressFields';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
@@ -37,9 +40,7 @@ export function EventDetailsPage() {
   const statusMutation = useEventStatusAction(eventId);
 
   const [form, setForm] = useState<EventFormValues | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof EventFormValues, string>>>(
-    {},
-  );
+  const [fieldErrors, setFieldErrors] = useState<EventFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
@@ -169,6 +170,22 @@ export function EventDetailsPage() {
     setFormError(null);
   };
 
+  const updateAddress = (address: AddressParts): void => {
+    if (form === null) {
+      return;
+    }
+    setForm({ ...form, address });
+    setFieldErrors((previous) => ({
+      ...previous,
+      city: undefined,
+      street: undefined,
+      house: undefined,
+      office: undefined,
+      address: undefined,
+    }));
+    setFormError(null);
+  };
+
   const submitEdit = (): void => {
     if (form === null) {
       return;
@@ -199,11 +216,14 @@ export function EventDetailsPage() {
           }
           if (error instanceof ApiError && error.status === 400) {
             const serverFields = getServerFieldErrors(error);
-            const mapped: Partial<Record<keyof EventFormValues, string>> = {};
+            const mapped: EventFormErrors = {};
             for (const field of EVENT_FORM_FIELDS) {
               if (serverFields[field] !== undefined) {
                 mapped[field] = serverFields[field];
               }
+            }
+            if (serverFields.location !== undefined) {
+              mapped.address = serverFields.location;
             }
             if (Object.keys(mapped).length > 0) {
               setFieldErrors(mapped);
@@ -545,19 +565,13 @@ export function EventDetailsPage() {
                   />
                 </FormField>
               </div>
-              <FormField id="detail-location" label="Место" error={fieldErrors.location}>
-                <input
-                  id="detail-location"
-                  type="text"
-                  className={controlClassName}
-                  maxLength={500}
-                  value={form.location}
-                  aria-invalid={fieldErrors.location !== undefined ? true : undefined}
-                  onChange={(changeEvent) => {
-                    updateField('location', changeEvent.target.value);
-                  }}
-                />
-              </FormField>
+              <AddressFields
+                idPrefix="detail-address"
+                label="Место проведения"
+                value={form.address}
+                errors={fieldErrors}
+                onChange={updateAddress}
+              />
               <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField id="detail-start" label="Начало" error={fieldErrors.startAt}>
                   <input

@@ -1,9 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { ApiError } from '@/shared/api/client';
+import { EMPTY_ADDRESS, formatAddress, validateAddress } from '@/shared/lib/address';
+import { AddressFields } from '@/shared/ui/AddressFields';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { register as registerAccount, type RegisterRequest } from '@/features/auth/api/authApi';
@@ -47,12 +49,12 @@ const registerSchema = z
       .max(255, 'Название не должно превышать 255 символов')
       .optional()
       .or(z.literal('')),
-    pickupAddress: z
-      .string()
-      .trim()
-      .max(500, 'Адрес не должен превышать 500 символов')
-      .optional()
-      .or(z.literal('')),
+    pickupAddress: z.object({
+      city: z.string(),
+      street: z.string(),
+      house: z.string(),
+      office: z.string(),
+    }),
   })
   .superRefine((values, ctx) => {
     if (values.role !== 'SUPPLIER') {
@@ -65,11 +67,33 @@ const registerSchema = z
         message: 'Укажите название поставщика',
       });
     }
-    if ((values.pickupAddress ?? '').trim() === '') {
+    const addressErrors = validateAddress(values.pickupAddress);
+    if (addressErrors.city !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['pickupAddress', 'city'],
+        message: addressErrors.city,
+      });
+    }
+    if (addressErrors.street !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['pickupAddress', 'street'],
+        message: addressErrors.street,
+      });
+    }
+    if (addressErrors.house !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['pickupAddress', 'house'],
+        message: addressErrors.house,
+      });
+    }
+    if (addressErrors.address !== undefined) {
       ctx.addIssue({
         code: 'custom',
         path: ['pickupAddress'],
-        message: 'Укажите адрес самовывоза',
+        message: addressErrors.address,
       });
     }
   });
@@ -96,7 +120,7 @@ export function RegisterPage() {
       phone: '',
       role: 'ORGANIZER',
       supplierName: '',
-      pickupAddress: '',
+      pickupAddress: { ...EMPTY_ADDRESS },
     },
   });
 
@@ -116,7 +140,7 @@ export function RegisterPage() {
       ...(values.role === 'SUPPLIER'
         ? {
             supplierName: values.supplierName?.trim() ?? '',
-            pickupAddress: values.pickupAddress?.trim() ?? '',
+            pickupAddress: formatAddress(values.pickupAddress),
           }
         : {}),
     };
@@ -310,22 +334,25 @@ export function RegisterPage() {
                   />
                 </FormField>
 
-                <FormField
-                  id="register-pickup-address"
-                  label="Адрес самовывоза"
-                  error={errors.pickupAddress?.message}
-                >
-                  <textarea
-                    id="register-pickup-address"
-                    rows={3}
-                    className={controlClassName}
-                    aria-invalid={errors.pickupAddress ? true : undefined}
-                    aria-describedby={
-                      errors.pickupAddress ? 'register-pickup-address-error' : undefined
-                    }
-                    {...register('pickupAddress')}
-                  />
-                </FormField>
+                <Controller
+                  control={control}
+                  name="pickupAddress"
+                  render={({ field }) => (
+                    <AddressFields
+                      idPrefix="register-pickup"
+                      label="Адрес самовывоза"
+                      value={field.value}
+                      onChange={field.onChange}
+                      errors={{
+                        city: errors.pickupAddress?.city?.message,
+                        street: errors.pickupAddress?.street?.message,
+                        house: errors.pickupAddress?.house?.message,
+                        office: errors.pickupAddress?.office?.message,
+                        address: errors.pickupAddress?.message,
+                      }}
+                    />
+                  )}
+                />
               </>
             ) : null}
 
