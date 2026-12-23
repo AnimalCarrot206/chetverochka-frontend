@@ -1,4 +1,13 @@
-import { ArrowLeft, PackageCheck, Plus, RefreshCw, RotateCcw, Upload } from 'lucide-react';
+import {
+  ArrowLeft,
+  GitCompareArrows,
+  History,
+  PackageCheck,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Upload,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useReopenRequest } from '@/features/approvals/api/approvalQueries';
@@ -420,13 +429,27 @@ export function RequestDetailsPage() {
               </Link>
             ) : null}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <Link to={`/requests/${request.id}/comparison`}>Сравнение и смета</Link>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+            <Button
+              variant="ghost"
+              asChild
+              className="h-11 w-full whitespace-normal rounded-lg px-5 text-base font-medium text-action-comparison-foreground bg-action-comparison hover:bg-action-comparison-hover focus-visible:outline-ring sm:h-12 sm:w-auto sm:px-6"
+            >
+              <Link to={`/requests/${request.id}/comparison`}>
+                <GitCompareArrows className="size-5 shrink-0" aria-hidden="true" />
+                Сравнение и смета
+              </Link>
             </Button>
             {request.revisionNo > 0 || request.status === 'REVIEW' ? (
-              <Button variant="outline" size="sm" asChild>
-                <Link to={`/requests/${request.id}/review`}>Версии смет</Link>
+              <Button
+                variant="ghost"
+                asChild
+                className="h-11 w-full whitespace-normal rounded-lg px-5 text-base font-medium text-action-versions-foreground bg-action-versions hover:bg-action-versions-hover focus-visible:outline-ring sm:h-12 sm:w-auto sm:px-6"
+              >
+                <Link to={`/requests/${request.id}/review`}>
+                  <History className="size-5 shrink-0" aria-hidden="true" />
+                  Версии смет
+                </Link>
               </Button>
             ) : null}
             <Badge variant="secondary">{formatStatusLabel(request.status)}</Badge>
