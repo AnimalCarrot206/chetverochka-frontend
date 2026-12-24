@@ -6,20 +6,10 @@ import { AuthAlert } from '@/features/auth/ui/AuthAlert';
 import { FormField, controlClassName } from '@/features/auth/ui/FormField';
 import { useInvitationsQuery } from '@/features/offers/api/offerQueries';
 import { formatDateTime } from '@/shared/lib/format';
-import { formatStatusLabel, INVITATION_STATUS_LABELS } from '@/shared/lib/labels';
-import { Badge } from '@/shared/ui/badge';
+import { INVITATION_STATUS_LABELS } from '@/shared/lib/labels';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
-
-function badgeVariant(status: string): 'default' | 'secondary' | 'destructive' {
-  if (status === 'ANSWERED') {
-    return 'default';
-  }
-  if (status === 'DECLINED') {
-    return 'destructive';
-  }
-  return 'secondary';
-}
 
 export function InvitationsPage() {
   const [status, setStatus] = useState('');
@@ -106,9 +96,7 @@ export function InvitationsPage() {
                         Раунд {invitation.round} · позиций: {invitation.items.length}
                       </span>
                     </div>
-                    <Badge variant={badgeVariant(invitation.status)}>
-                      {formatStatusLabel(invitation.status)}
-                    </Badge>
+                    <StatusBadge status={invitation.status} />
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     <span>Срок ответа: {formatDateTime(invitation.expiresAt)}</span>

@@ -5,6 +5,7 @@ import { ACCOUNT_STATUS_LABELS, ROLE_LABELS } from '@/entities/user/model/types'
 import { useAuth } from '@/features/auth/model/auth-context';
 import { ThemeToggle } from '@/features/theme/ui/ThemeToggle';
 import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/shared/lib/cn';
 import { NotificationBell } from '@/widgets/notification-center/ui/NotificationBell';
@@ -136,7 +137,11 @@ export function AppLayout() {
           >
             <span className="truncate font-medium text-foreground">{user.fullName}</span>
             <span className="truncate">{user.email}</span>
-            <span className="truncate">{ACCOUNT_STATUS_LABELS[user.status]}</span>
+            <StatusBadge
+              status={user.status}
+              label={ACCOUNT_STATUS_LABELS[user.status]}
+              className="w-fit max-w-full"
+            />
           </div>
           <button
             type="button"

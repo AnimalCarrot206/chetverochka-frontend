@@ -9,7 +9,7 @@ import type { ReportExportFormat } from '@/features/reports/api/reportApi';
 import { formatMoney } from '@/shared/lib/format';
 import { REQUEST_STATUS_LABELS, formatDate } from '@/shared/lib/labels';
 import { saveBlob } from '@/shared/lib/download';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -374,7 +374,7 @@ export function ReportsPage() {
                       <td className="max-w-56 py-2 pr-3 break-words">{row.eventName}</td>
                       <td className="max-w-56 py-2 pr-3 break-words">{row.title}</td>
                       <td className="py-2 pr-3">
-                        <Badge variant="secondary">{requestStatusLabel(row.status)}</Badge>
+                        <StatusBadge status={row.status} label={requestStatusLabel(row.status)} />
                       </td>
                       <td className="py-2 pr-3 whitespace-nowrap">{formatDate(row.createdAt)}</td>
                       <td className="py-2 pr-3 whitespace-nowrap">{formatDate(row.deadline)}</td>

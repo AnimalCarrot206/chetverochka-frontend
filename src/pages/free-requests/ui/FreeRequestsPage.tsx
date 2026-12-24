@@ -8,7 +8,7 @@ import { FormField, controlClassName } from '@/features/auth/ui/FormField';
 import { useClaimRequest, useFreeRequestsQuery } from '@/features/requests/api/requestQueries';
 import { ApiError } from '@/shared/api/client';
 import { formatDateTime } from '@/shared/lib/format';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -171,7 +171,7 @@ export function FreeRequestsPage() {
                         <span className="text-base font-semibold">
                           {item.number} · {item.title}
                         </span>
-                        <Badge variant="secondary">Новая</Badge>
+                        <StatusBadge status="NEW" />
                       </div>
                       <span className="text-xs text-muted-foreground">
                         Срок: {formatDateTime(item.deadline)} · Позиций: {item.itemCount}

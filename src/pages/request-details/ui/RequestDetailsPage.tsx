@@ -38,7 +38,7 @@ import type { CreateItemInput, HistoryEntry } from '@/features/requests/api/requ
 import { ApiError } from '@/shared/api/client';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
 import { formatStatusLabel } from '@/shared/lib/labels';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -452,7 +452,7 @@ export function RequestDetailsPage() {
                 </Link>
               </Button>
             ) : null}
-            <Badge variant="secondary">{formatStatusLabel(request.status)}</Badge>
+            <StatusBadge status={request.status} />
           </div>
         </header>
       </div>

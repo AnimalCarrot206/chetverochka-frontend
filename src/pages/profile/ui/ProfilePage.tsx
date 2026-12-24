@@ -9,6 +9,7 @@ import { ACCOUNT_STATUS_LABELS, ROLE_LABELS } from '@/entities/user/model/types'
 import { ApiError } from '@/shared/api/client';
 import { formatDateTime } from '@/shared/lib/format';
 import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { PasswordInput } from '@/shared/ui/PasswordInput';
@@ -188,7 +189,10 @@ export function ProfilePage() {
             <span className="text-muted-foreground">Роль:</span>
             <Badge variant="secondary">{ROLE_LABELS[currentUser.role]}</Badge>
             <span className="text-muted-foreground">Статус:</span>
-            <Badge variant="secondary">{ACCOUNT_STATUS_LABELS[currentUser.status]}</Badge>
+            <StatusBadge
+              status={currentUser.status}
+              label={ACCOUNT_STATUS_LABELS[currentUser.status]}
+            />
           </div>
           <dl className="grid grid-cols-1 gap-2 sm:grid-cols-[9rem_1fr]">
             <dt className="text-muted-foreground">Электронная почта</dt>

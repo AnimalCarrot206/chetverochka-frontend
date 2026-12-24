@@ -7,7 +7,7 @@ import { useOrdersQuery } from '@/features/orders/api/orderQueries';
 import { FormField, controlClassName } from '@/features/auth/ui/FormField';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
 import { ORDER_STATUS_LABELS, formatStatusLabel } from '@/shared/lib/labels';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -169,9 +169,7 @@ export function OrdersPage() {
                 </CardDescription>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={order.status === 'PAID' ? 'default' : 'secondary'}>
-                  {formatStatusLabel(order.status)}
-                </Badge>
+                <StatusBadge status={order.status} />
                 <Link
                   to={`/orders/${order.id}`}
                   className="text-sm text-primary underline-offset-4 hover:underline"

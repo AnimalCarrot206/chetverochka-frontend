@@ -11,8 +11,7 @@ import { ParcelCard } from '@/features/deliveries/ui/ParcelCard';
 import type { Order } from '@/features/orders/api/orderApi';
 import { useOrdersQuery } from '@/features/orders/api/orderQueries';
 import { formatDateTime } from '@/shared/lib/format';
-import { formatStatusLabel } from '@/shared/lib/labels';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -35,9 +34,7 @@ function DeliveryOrderCard({ order }: { order: Order }) {
           <CardTitle className="break-all text-base">Заказ {order.id.slice(0, 8)}</CardTitle>
           <CardDescription>Создан {formatDateTime(order.createdAt)}</CardDescription>
         </div>
-        <Badge variant={order.status === 'IN_DELIVERY' ? 'default' : 'secondary'}>
-          {formatStatusLabel(order.status)}
-        </Badge>
+        <StatusBadge status={order.status} />
       </CardHeader>
       <CardContent className="flex min-w-0 flex-col gap-4 text-sm">
         <dl className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">

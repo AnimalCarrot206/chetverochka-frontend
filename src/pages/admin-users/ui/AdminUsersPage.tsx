@@ -17,6 +17,7 @@ import { useAuth } from '@/features/auth/model/auth-context';
 import { ApiError } from '@/shared/api/client';
 import { formatDateTime } from '@/shared/lib/format';
 import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { FormField, controlClassName } from '@/features/auth/ui/FormField';
@@ -422,7 +423,7 @@ export function AdminUsersPage() {
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         <Badge variant="secondary">{roleLabel(user.role)}</Badge>
-                        <Badge variant="secondary">{statusLabel(user.status)}</Badge>
+                        <StatusBadge status={user.status} label={statusLabel(user.status)} />
                       </div>
                     </div>
                     <dl className="grid grid-cols-1 gap-1 text-xs text-muted-foreground sm:grid-cols-2">

@@ -18,7 +18,7 @@ import type { AddressParts } from '@/shared/lib/address';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
 import { formatStatusLabel } from '@/shared/lib/labels';
 import { AddressFields } from '@/shared/ui/AddressFields';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -393,7 +393,7 @@ export function EventsPage() {
                           {event.type} · {event.location}
                         </span>
                       </div>
-                      <Badge variant="secondary">{formatStatusLabel(event.status)}</Badge>
+                      <StatusBadge status={event.status} />
                     </div>
                     <dl className="grid grid-cols-1 gap-2 text-xs text-muted-foreground sm:grid-cols-2">
                       <div className="flex flex-wrap gap-1">

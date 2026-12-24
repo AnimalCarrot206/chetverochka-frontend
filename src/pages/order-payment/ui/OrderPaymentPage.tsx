@@ -15,12 +15,27 @@ import {
 } from '@/features/payments/lib/testCard';
 import { formatMoney } from '@/shared/lib/format';
 import { ORDER_STATUS_LABELS, formatStatusLabel } from '@/shared/lib/labels';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
 function newIdempotencyKey(): string {
-  return crypto.randomUUID();
+  if (typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  // crypto.randomUUID() доступен только в защищённом контексте (HTTPS или localhost).
+  // При открытии по http://<IP> генерируем UUID v4 вручную из crypto.getRandomValues().
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40;
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join('-');
 }
 
 export function OrderPaymentPage() {
@@ -79,8 +94,8 @@ export function OrderPaymentPage() {
     setErrors({});
     setSubmitError(null);
     setSubmitting(true);
-    idempotencyKeyRef.current ??= newIdempotencyKey();
     try {
+      idempotencyKeyRef.current ??= newIdempotencyKey();
       await payMutation.mutateAsync({
         version: order.version,
         idempotencyKey: idempotencyKeyRef.current,
@@ -163,9 +178,7 @@ export function OrderPaymentPage() {
                   : 'Заказ к оплате'}
               </CardDescription>
             </div>
-            <Badge variant={order.status === 'PAID' ? 'default' : 'secondary'}>
-              {formatStatusLabel(order.status)}
-            </Badge>
+            <StatusBadge status={order.status} />
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {!isOrganizer ? (

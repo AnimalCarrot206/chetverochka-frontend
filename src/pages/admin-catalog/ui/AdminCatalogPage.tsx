@@ -15,6 +15,7 @@ import {
 import type { CategoryItem, UnitItem } from '@/features/catalog/api/catalogApi';
 import { ApiError } from '@/shared/api/client';
 import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -333,9 +334,10 @@ function CategoriesSection() {
                     <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                       <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <span className="break-words text-sm font-medium">{category.name}</span>
-                        <Badge variant="secondary">
-                          {category.active ? 'Активна' : 'Неактивна'}
-                        </Badge>
+                        <StatusBadge
+                          status={category.active ? 'ACTIVE' : 'INACTIVE'}
+                          label={category.active ? 'Активна' : 'Неактивна'}
+                        />
                         <span className="text-xs text-muted-foreground">
                           версия {category.version}
                         </span>
@@ -740,7 +742,10 @@ function UnitsSection() {
                         <span className="break-words text-sm font-medium">{unit.name}</span>
                         <Badge variant="secondary">{unit.code}</Badge>
                         <Badge variant="secondary">{unit.fractional ? 'Дробная' : 'Целая'}</Badge>
-                        <Badge variant="secondary">{unit.active ? 'Активна' : 'Неактивна'}</Badge>
+                        <StatusBadge
+                          status={unit.active ? 'ACTIVE' : 'INACTIVE'}
+                          label={unit.active ? 'Активна' : 'Неактивна'}
+                        />
                         <span className="text-xs text-muted-foreground">версия {unit.version}</span>
                       </div>
                       <Button

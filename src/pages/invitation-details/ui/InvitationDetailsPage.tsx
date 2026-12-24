@@ -13,23 +13,12 @@ import {
 import { ApiError } from '@/shared/api/client';
 import { dateTimeLocalToIso, toDateTimeLocalValue } from '@/shared/lib/datetime';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
-import { formatStatusLabel } from '@/shared/lib/labels';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
 const MONEY_PATTERN = /^\d{1,14}(\.\d{1,2})?$/;
 const POSITIVE_MONEY_PATTERN = /^(?!0+(\.0{1,2})?$)\d{1,14}(\.\d{1,2})?$/;
-
-function badgeVariant(status: string): 'default' | 'secondary' | 'destructive' {
-  if (status === 'ANSWERED') {
-    return 'default';
-  }
-  if (status === 'DECLINED') {
-    return 'destructive';
-  }
-  return 'secondary';
-}
 
 export function InvitationDetailsPage() {
   const params = useParams<{ id: string }>();
@@ -235,9 +224,7 @@ export function InvitationDetailsPage() {
               Приглашение · раунд {invitation.round} · версия {invitation.version}
             </p>
           </div>
-          <Badge variant={badgeVariant(invitation.status)}>
-            {formatStatusLabel(invitation.status)}
-          </Badge>
+          <StatusBadge status={invitation.status} />
         </header>
       </div>
 

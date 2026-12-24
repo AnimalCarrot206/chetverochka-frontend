@@ -10,8 +10,8 @@ import {
 } from '@/features/deliveries/api/deliveryQueries';
 import type { DeliveryStop } from '@/features/deliveries/api/deliveryApi';
 import { formatDateTime } from '@/shared/lib/format';
-import { formatStatusLabel } from '@/shared/lib/labels';
 import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -86,7 +86,7 @@ function RouteStopCard({
                 >
                   <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">Посылка №{parcel.number}</span>
-                    <Badge variant="secondary">{formatStatusLabel(parcel.status)}</Badge>
+                    <StatusBadge status={parcel.status} />
                   </div>
                   <ul className="flex min-w-0 flex-col gap-1">
                     {parcel.lines.map((line) => (
@@ -133,7 +133,7 @@ function RouteStopCard({
                 >
                   <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">Посылка №{parcel.number}</span>
-                    <Badge variant="secondary">{formatStatusLabel(parcel.status)}</Badge>
+                    <StatusBadge status={parcel.status} />
                   </div>
                   {parcel.status === 'PICKED_UP' ? (
                     <Button

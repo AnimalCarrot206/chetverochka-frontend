@@ -12,7 +12,7 @@ import {
 } from '@/features/deliveries/api/deliveryQueries';
 import { formatDateTime } from '@/shared/lib/format';
 import { ISSUE_KIND_LABELS, formatStatusLabel } from '@/shared/lib/labels';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { ParcelCard } from './ParcelCard';
@@ -194,9 +194,10 @@ function AcceptanceParcelCard({
                         <span className="font-medium">
                           {ISSUE_KIND_LABELS[issue.kind] ?? issue.kind}
                         </span>
-                        <Badge variant={resolved ? 'secondary' : 'destructive'}>
-                          {resolved ? 'Урегулирована' : 'Открыта'}
-                        </Badge>
+                        <StatusBadge
+                          status={resolved ? 'RESOLVED' : 'OPEN'}
+                          label={resolved ? 'Урегулирована' : 'Открыта'}
+                        />
                       </div>
                       <p className="break-words">{issue.comment}</p>
                       {resolved ? (

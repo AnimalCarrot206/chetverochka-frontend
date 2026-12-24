@@ -10,7 +10,7 @@ import { OrderParcelsPanel } from '@/features/deliveries/ui/OrderParcelsPanel';
 import { SupplierPackingPanel } from '@/features/deliveries/ui/SupplierPackingPanel';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
 import { ORDER_STATUS_LABELS, formatStatusLabel } from '@/shared/lib/labels';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -107,9 +107,7 @@ export function OrderDetailsPage() {
                   Создан {formatDateTime(order.createdAt)} · версия {order.version}
                 </CardDescription>
               </div>
-              <Badge variant={order.status === 'PAID' ? 'default' : 'secondary'}>
-                {formatStatusLabel(order.status)}
-              </Badge>
+              <StatusBadge status={order.status} />
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
@@ -187,9 +185,17 @@ export function OrderDetailsPage() {
             <CardContent className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <span className="text-xs text-muted-foreground">Статус оплаты</span>
-                <span className="text-sm font-medium" data-testid="payment-status">
-                  {paymentLabel}
-                </span>
+                <StatusBadge
+                  status={
+                    paymentLabel === 'Ожидает оплаты'
+                      ? 'AWAITING_PAYMENT'
+                      : paymentLabel === 'Оплачено'
+                        ? 'PAID'
+                        : order.status
+                  }
+                  label={paymentLabel}
+                  data-testid="payment-status"
+                />
                 {order.paidAt !== undefined && order.paidAt !== null ? (
                   <span className="text-xs text-muted-foreground">
                     Оплачено {formatDateTime(order.paidAt)}
@@ -205,7 +211,7 @@ export function OrderDetailsPage() {
                 </Button>
               ) : null}
               {order.status === 'PAID' ? (
-                <Badge variant="default">{ORDER_STATUS_LABELS.PAID}</Badge>
+                <StatusBadge status="PAID" label={ORDER_STATUS_LABELS.PAID} />
               ) : null}
             </CardContent>
           </Card>

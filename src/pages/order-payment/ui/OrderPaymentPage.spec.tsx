@@ -212,6 +212,37 @@ describe('OrderPaymentPage', () => {
     expect(await screen.findByTestId('location')).toHaveTextContent('/orders/order-1|REPLACE');
   });
 
+  it('works over plain HTTP where crypto.randomUUID is unavailable (insecure context)', async () => {
+    const original = Object.getOwnPropertyDescriptor(crypto, 'randomUUID');
+    Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+    try {
+      const user = userEvent.setup();
+      renderPage();
+      expect(await screen.findByRole('button', { name: 'Оплатить' })).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Заполнить тестовыми данными' }));
+      await user.click(screen.getByRole('button', { name: 'Оплатить' }));
+
+      await waitFor(() => {
+        expect(orderMocks.payOrder).toHaveBeenCalledTimes(1);
+      });
+      const [, body, key] = orderMocks.payOrder.mock.calls[0] as [
+        string,
+        Record<string, unknown>,
+        string,
+      ];
+      expect(body).toEqual({ version: 3 });
+      expect(key).toMatch(UUID_PATTERN);
+      expect(await screen.findByTestId('location')).toHaveTextContent('/orders/order-1|REPLACE');
+    } finally {
+      if (original !== undefined) {
+        Object.defineProperty(crypto, 'randomUUID', original);
+      } else {
+        delete (crypto as { randomUUID?: unknown }).randomUUID;
+      }
+    }
+  });
+
   it('T15: retry after a lost response reuses the same Idempotency-Key and sends no card data', async () => {
     orderMocks.payOrder.mockRejectedValueOnce(new Error('network down'));
     const user = userEvent.setup();

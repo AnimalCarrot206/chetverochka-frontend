@@ -14,8 +14,8 @@ import { useRequestQuery } from '@/features/requests/api/requestQueries';
 import { ApiError } from '@/shared/api/client';
 import { cn } from '@/shared/lib/cn';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
-import { formatStatusLabel } from '@/shared/lib/labels';
 import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -228,7 +228,7 @@ export function RequestComparisonPage() {
               {request.number} · {request.title} · раунд {comparison.round}
             </p>
           </div>
-          <Badge variant="secondary">{formatStatusLabel(request.status)}</Badge>
+          <StatusBadge status={request.status} />
         </header>
       </div>
 

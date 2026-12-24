@@ -19,7 +19,7 @@ import {
   type AddressValidationErrors,
 } from '@/shared/lib/address';
 import { AddressFields } from '@/shared/ui/AddressFields';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -139,7 +139,7 @@ function SupplierListView() {
                   <CardContent className="flex min-w-0 flex-col gap-2 p-4">
                     <span className="break-words text-sm font-semibold">{supplier.name}</span>
                     <div>
-                      <Badge variant="secondary">Активен</Badge>
+                      <StatusBadge status="ACTIVE" label="Активен" />
                     </div>
                   </CardContent>
                 </Card>

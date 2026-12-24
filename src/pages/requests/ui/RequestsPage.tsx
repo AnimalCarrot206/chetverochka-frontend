@@ -12,7 +12,7 @@ import { cn } from '@/shared/lib/cn';
 import { dateTimeLocalToIso } from '@/shared/lib/datetime';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
 import { REQUEST_STATUS_LABELS, formatStatusLabel } from '@/shared/lib/labels';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -454,7 +454,7 @@ export function RequestsPage() {
                           Срок: {formatDateTime(item.deadline)}
                         </span>
                       </div>
-                      <Badge variant="secondary">{formatStatusLabel(item.status)}</Badge>
+                      <StatusBadge status={item.status} />
                     </div>
                     <dl className="grid grid-cols-1 gap-2 text-xs text-muted-foreground sm:grid-cols-3">
                       <div className="flex flex-wrap gap-1">

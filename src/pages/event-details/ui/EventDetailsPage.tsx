@@ -24,7 +24,7 @@ import type { AddressParts } from '@/shared/lib/address';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
 import { formatStatusLabel } from '@/shared/lib/labels';
 import { AddressFields } from '@/shared/ui/AddressFields';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -253,7 +253,7 @@ export function EventDetailsPage() {
           <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight">
             {event.name}
           </h1>
-          <Badge variant="secondary">{formatStatusLabel(event.status)}</Badge>
+          <StatusBadge status={event.status} />
           <span className="text-xs text-muted-foreground">версия {event.version}</span>
         </div>
       </div>

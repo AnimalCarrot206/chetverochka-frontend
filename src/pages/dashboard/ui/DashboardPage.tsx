@@ -16,8 +16,8 @@ import { useAuth } from '@/features/auth/model/auth-context';
 import { ApiError } from '@/shared/api/client';
 import { cn } from '@/shared/lib/cn';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
-import { formatStatusLabel } from '@/shared/lib/labels';
 import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
@@ -237,9 +237,7 @@ export function DashboardPage() {
                               </span>
                             ) : null}
                           </div>
-                          <Badge variant="secondary" className="h-fit shrink-0 whitespace-nowrap">
-                            {formatStatusLabel(task.status)}
-                          </Badge>
+                          <StatusBadge status={task.status} className="h-fit shrink-0" />
                         </>
                       );
                       return (

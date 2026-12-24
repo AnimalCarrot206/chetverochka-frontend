@@ -7,8 +7,7 @@ import { useSuppliersQuery } from '@/features/suppliers/api/supplierQueries';
 import { ApiError } from '@/shared/api/client';
 import { dateTimeLocalToIso, toDateTimeLocalValue } from '@/shared/lib/datetime';
 import { formatDateTime, formatMoney } from '@/shared/lib/format';
-import { formatStatusLabel } from '@/shared/lib/labels';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import type { Invitation } from '../api/offerApi';
@@ -26,16 +25,6 @@ function defaultExpiresAt(deadline: string): string {
   const deadlineTime = new Date(deadline).getTime();
   const candidate = Math.min(Date.now() + 3 * 86_400_000, deadlineTime - 60_000);
   return toDateTimeLocalValue(new Date(candidate).toISOString());
-}
-
-function invitationBadgeVariant(status: string): 'default' | 'secondary' | 'destructive' {
-  if (status === 'ANSWERED') {
-    return 'default';
-  }
-  if (status === 'DECLINED') {
-    return 'destructive';
-  }
-  return 'secondary';
 }
 
 export function RequestInvitationsPanel({
@@ -144,9 +133,7 @@ export function RequestInvitationsPanel({
           <span className="font-medium">
             {supplierNames.get(invitation.supplierId) ?? invitation.supplierId}
           </span>
-          <Badge variant={invitationBadgeVariant(invitation.status)}>
-            {formatStatusLabel(invitation.status)}
-          </Badge>
+          <StatusBadge status={invitation.status} />
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span>Срок ответа: {formatDateTime(invitation.expiresAt)}</span>
